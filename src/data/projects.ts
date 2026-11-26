@@ -23,7 +23,6 @@ import {
   MessagesSquare,
   Music,
   Package,
-  Palette,
   Settings,
   Shield,
   Sprout,
@@ -303,15 +302,6 @@ export const projects: Project[] = [
     tags: ["C", "Syscalls", "Shell"],
     group: "Linux",
     github: "https://github.com/abdallah-shehawey/SPL-Udemy",
-  },
-  {
-    title: "ArtCraft Open-Source Contributions",
-    description:
-      "Upstream pull requests to the Craft App Suite of Rust desktop apps — window-size restore on Linux, native Adwaita window buttons on GNOME Wayland and persistent interface scaling, built on a shared egui fork",
-    icon: Palette,
-    tags: ["Rust", "egui", "Open Source"],
-    group: "Linux",
-    github: "https://github.com/abdallah-shehawey/ArtCraft",
   },
   {
     title: "Gaming on Linux",
