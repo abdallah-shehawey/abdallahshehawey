@@ -1,26 +1,11 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { Resend } from "https://esm.sh/resend@2.0.0";
+/**
+ * POST /api/contact: mails the contact form to the site owner through Resend.
+ * Runs as a Vercel Function; RESEND_API_KEY is set in the Vercel project.
+ */
 
-// Read once, but build the client lazily: `new Resend(undefined)` throws at
-// module load, which took the whole worker down — CORS preflights included —
-// whenever the secret was missing, instead of returning a clean error.
-const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const json = (body: unknown, status = 200) => Response.json(body, { status });
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
-
-interface ContactEmailRequest {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-  website?: string; // Honeypot field - should be empty for real users
-}
-
-// Simple in-memory rate limiting (resets on function cold start)
+// Simple in-memory rate limiting (per instance, resets on a cold start)
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
 const RATE_LIMIT_MAX = 5; // 5 requests
 const RATE_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hour in ms
@@ -240,140 +225,69 @@ function renderContactEmailText({ name, email, subject, message, sentAt }: Email
   ].join("\n");
 }
 
-const handler = async (req: Request): Promise<Response> => {
-  // Handle CORS preflight requests
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
-
+export async function POST(request: Request): Promise<Response> {
   try {
-    // Get client IP for rate limiting
-    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || 
-                     req.headers.get("x-real-ip") || 
-                     "unknown";
-    
-    // Check rate limit
+    const clientIp = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
     if (isRateLimited(clientIp)) {
-      return new Response(
-        JSON.stringify({ error: "Too many requests. Please try again later." }),
-        {
-          status: 429,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
-        }
-      );
+      return json({ error: "Too many messages from here. Please try again later." }, 429);
     }
 
-    const { name, email, subject, message, website }: ContactEmailRequest = await req.json();
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    const field = (key: string) => {
+      const value = body?.[key];
+      return typeof value === "string" ? value.trim() : "";
+    };
+    const [name, email, subject, message] = ["name", "email", "subject", "message"].map(field);
 
-    // Honeypot check - if website field is filled, it's a bot
-    // Return success to avoid revealing the bot detection
-    if (website && website.trim() !== "") {
-      console.warn("Honeypot triggered from IP:", clientIp);
-      return new Response(JSON.stringify({ success: true }), {
-        status: 200,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
+    // Honeypot: only bots fill it. Answer as usual, so they don't learn why.
+    if (field("website")) {
+      console.warn("Honeypot triggered");
+      return json({ success: true });
     }
 
-    // Validate required fields
     if (!name || !email || !subject || !message) {
-      return new Response(
-        JSON.stringify({ error: "All fields are required" }),
-        {
-          status: 400,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
-        }
-      );
+      return json({ error: "All fields are required" }, 400);
     }
-
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return new Response(
-        JSON.stringify({ error: "Invalid email format" }),
-        {
-          status: 400,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
-        }
-      );
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return json({ error: "Invalid email format" }, 400);
     }
-
-    // Validate field lengths
     if (name.length > 100 || email.length > 255 || subject.length > 200 || message.length > 5000) {
-      return new Response(
-        JSON.stringify({ error: "Field length exceeds maximum allowed" }),
-        {
-          status: 400,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
-        }
-      );
+      return json({ error: "Field length exceeds maximum allowed" }, 400);
+    }
+    if ([name, subject, message].some(hasSuspiciousContent)) {
+      return json({ error: "The message can't contain HTML scripts" }, 400);
     }
 
-    // Check for suspicious content (potential XSS/injection attempts)
-    if (hasSuspiciousContent(name) || hasSuspiciousContent(subject) || hasSuspiciousContent(message)) {
-      console.warn("Suspicious content detected from IP:", clientIp);
-      return new Response(
-        JSON.stringify({ error: "Invalid input detected" }),
-        {
-          status: 400,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
-        }
-      );
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      throw new Error("RESEND_API_KEY is not set on this deployment");
     }
 
     // Escaping happens inside the template renderer
     const content: EmailContent = { name, email, subject, message, sentAt: new Date() };
-
-    if (!RESEND_API_KEY) {
-      throw new Error("RESEND_API_KEY secret is not set on this project");
-    }
-    const resend = new Resend(RESEND_API_KEY);
-
-    // Send notification email to site owner
-    const { data: emailData, error: emailError } = await resend.emails.send({
-      // Fixed sender name: keeps the mail filterable and avoids letting a
-      // submitter spoof a display name in the inbox list
-      from: "Portfolio Contact <onboarding@resend.dev>",
-      to: ["shehawey9@gmail.com"],
-      subject: `New message · ${sanitizeHeader(subject)}`,
-      html: renderContactEmailHtml(content),
-      text: renderContactEmailText(content),
-      reply_to: email,
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        // Fixed sender name: keeps the mail filterable and avoids letting a
+        // submitter spoof a display name in the inbox list
+        from: "Portfolio Contact <onboarding@resend.dev>",
+        to: ["shehawey9@gmail.com"],
+        subject: `New message · ${sanitizeHeader(subject)}`,
+        html: renderContactEmailHtml(content),
+        text: renderContactEmailText(content),
+        reply_to: email,
+      }),
+      signal: AbortSignal.timeout(8000),
     });
-
-    // The Resend SDK reports API failures (bad key, unverified recipient,
-    // quota) in `error` rather than throwing, so check it explicitly —
-    // otherwise the visitor is told the message was sent when it was dropped.
-    if (emailError) {
-      throw new Error(`Resend rejected the email: ${emailError.message}`);
+    // Without this check a visitor would be told that a dropped message was sent
+    if (!response.ok) {
+      throw new Error(`Resend answered ${response.status}: ${await response.text()}`);
     }
 
-    console.log("Email sent successfully:", emailData);
-
-    return new Response(JSON.stringify({ success: true }), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json",
-        ...corsHeaders,
-      },
-    });
+    return json({ success: true });
   } catch (error) {
-    // Log detailed error server-side for debugging
-    console.error("Error in send-contact-email function:", {
-      message: error instanceof Error ? error.message : String(error),
-      stack: error instanceof Error ? error.stack : undefined,
-      timestamp: new Date().toISOString(),
-    });
-    
-    // Return generic error message to client (prevent information leakage)
-    return new Response(
-      JSON.stringify({ error: "Failed to send message. Please try again later." }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    console.error("Contact form:", error);
+    return json({ error: "Failed to send message" }, 502);
   }
-};
-
-serve(handler);
+}

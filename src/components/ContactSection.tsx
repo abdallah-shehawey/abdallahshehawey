@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, Github, Linkedin, Send, Loader2, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { getSupabaseClient } from "@/lib/getSupabaseClient";
 import PageHeader from "@/components/PageHeader";
 import ContactLink from "@/components/ContactLink";
 import { smooth } from "@/lib/motion";
@@ -62,17 +61,20 @@ const ContactSection = () => {
     setIsSubmitting(true);
 
     try {
-      const supabase = await getSupabaseClient();
-      if (!supabase) {
-        throw new Error("Contact form is not configured");
-      }
-
-      const { data, error } = await supabase.functions.invoke("send-contact-email", {
-        body: { ...result.data, website: honeypot }, // website is honeypot field
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...result.data, website: honeypot }), // website is honeypot field
       });
+      // A host without the function answers with the page itself, so read the body too
+      const reply = await response.json();
 
-      if (error) {
-        throw error;
+      if (response.status === 400) {
+        toast.error(reply.error);
+        return;
+      }
+      if (!response.ok || !reply.success) {
+        throw new Error(reply.error);
       }
 
       setIsDown(false);
