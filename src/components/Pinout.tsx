@@ -1,27 +1,34 @@
+import type { CSSProperties, ReactNode } from "react";
 import TechIcon from "@/components/TechIcon";
 import TerminalFrame from "@/components/TerminalFrame";
-import { pinGroups, powerPins, type PinGroup } from "@/data/pinout";
+import { pinGroups, systemPins, type PinGroup, type Side } from "@/data/pinout";
 
-/* The figure is W×H units and one unit is one em: the panels are HTML placed in
+/* The figure is W×H units and one unit is one em: the labels are HTML placed in
    em over an SVG with the same coordinates, so text stays text and still meets
-   its traces at any width. */
+   its trace at any width. */
 const W = 120;
-const H = 44;
-const PANEL = 37;
-const CHIP = { x: 47, y: 9, size: 26 };
+const H = 47;
+const CHIP = { x: 47, y: 10.5, size: 26 };
 const LEAD = 1.5;
 const PITCH = 1.22;
 const SIDE_PINS = 18;
 const FIRST_PIN = (CHIP.size - PITCH * (SIDE_PINS - 1)) / 2;
-/** Spacing of the traces where they reach a panel. */
-const BUS_PITCH = 0.5;
 
-type Side = PinGroup["side"];
+/* Labels are wider than the pin pitch, so they stand in two staggered rows
+   (columns, on the left and right) and every other trace runs between two
+   labels of the near one. Distances from the edge of the figure. */
+const LABEL = 1.65;
+const ROWS = { far: 2.45, near: 4.35 };
+const COLUMNS = { far: 18.5, near: 41 };
+const ROW_STEP = 6.44;
+const COLUMN_STEP = 1.58;
+/** Where the first trace of the fan above and below the chip runs, and the step to the next. */
+const FAN = { start: 8.55, step: 0.37 };
 
 /* The site's gradient from teal to green, in four steps. Neighbouring groups get
-   different ones, and a group keeps its shade from the die to its panel. */
+   different ones, and a group keeps its shade from the die to its labels. */
 const SHADES = ["hsl(180 70% 50%)", "hsl(150 60% 52%)", "hsl(172 50% 72%)", "hsl(165 65% 42%)"];
-const POWER = "hsl(215 12% 45%)";
+const SYSTEM = "hsl(215 12% 45%)";
 const shadeOf = (index: number) => SHADES[index % SHADES.length];
 
 /** Pin number, counter-clockwise from the top of the left side. */
@@ -40,36 +47,48 @@ const leadTip = (side: Side, i: number) => {
   }[side];
 };
 
-/* Routed like a board: out of the lead, one 45° bend, then straight to the
-   panel. The order at the panel is chosen so that no two traces cross. */
-const routes = pinGroups.map((group) => {
-  const { side, column, first, pins } = group;
-  const out = column === "left" ? -1 : 1;
-  const edge = column === "left" ? PANEL : W - PANEL;
-  const flipped = (side === "top" && out < 0) || (side === "bottom" && out > 0);
-  return pins.map((_, k) => {
-    const from = leadTip(side, first + k);
-    const slot = (k - (pins.length - 1) / 2) * (flipped ? -1 : 1);
-    const y = group.y + group.height / 2 + slot * BUS_PITCH;
-    if (side === "left" || side === "right") {
-      const dy = y - from.y;
-      return `M${from.x} ${from.y}h${out * 0.8}l${out * Math.abs(dy)} ${dy}H${edge}`;
-    }
-    const down = side === "bottom" ? 1 : -1;
-    return `M${from.x} ${from.y}V${y - down * 1.2}l${out * 1.2} ${down * 1.2}H${edge}`;
-  });
-});
+const isFlat = (side: Side) => side === "left" || side === "right";
+/** Position of label `i` along its side. */
+const labelAt = (side: Side, i: number) =>
+  isFlat(side) ? H / 2 + (i - (SIDE_PINS - 1) / 2) * COLUMN_STEP : W / 2 + (i - (SIDE_PINS - 1) / 2) * ROW_STEP;
+/** Distance of label `i` from the edge of the figure: its inner end, or its middle in a row. */
+const labelDepth = (side: Side, i: number) => (isFlat(side) ? COLUMNS : ROWS)[i % 2 ? "near" : "far"];
+
+/* Routed like a board: out of the lead, 45° bends, then straight to the label.
+   In the fans the outer pins turn off first, so that no two traces cross. */
+const route = (side: Side, i: number) => {
+  const { x, y } = leadTip(side, i);
+  const to = labelAt(side, i);
+  if (isFlat(side)) {
+    const out = side === "left" ? -1 : 1;
+    const end = side === "left" ? labelDepth(side, i) : W - labelDepth(side, i);
+    return `M${x} ${y}h${out * 0.6}l${out * Math.abs(to - y)} ${to - y}H${end}`;
+  }
+  const up = side === "top" ? -1 : 1;
+  const out = to < x ? -1 : 1;
+  const depth = FAN.start - Math.min(i, SIDE_PINS - 1 - i) * FAN.step;
+  const level = side === "top" ? depth : H - depth;
+  const end = labelDepth(side, i) + LABEL / 2;
+  const bend = 0.35;
+  return `M${x} ${y}V${level - up * bend}l${out * bend} ${up * bend}H${to - out * bend}l${out * bend} ${up * bend}V${side === "top" ? end : H - end}`;
+};
 
 const pinShade = new Map(
   pinGroups.flatMap(({ side, first, pins }, g) => pins.map((_, k) => [`${side}${first + k}`, shadeOf(g)] as const)),
 );
 
 const leads = (["left", "right", "top", "bottom"] as const).flatMap((side) =>
-  Array.from({ length: SIDE_PINS }, (_, i) => ({ side, i, ...leadTip(side, i), wired: pinShade.has(`${side}${i}`) })),
+  Array.from({ length: SIDE_PINS }, (_, i) => ({
+    side,
+    i,
+    ...leadTip(side, i),
+    route: route(side, i),
+    shade: pinShade.get(`${side}${i}`) ?? SYSTEM,
+  })),
 );
 
-const Lead = ({ side, x, y, wired }: (typeof leads)[number]) => {
-  const flat = side === "left" || side === "right";
+const Lead = ({ side, x, y }: (typeof leads)[number]) => {
+  const flat = isFlat(side);
   const towards = side === "left" || side === "top" ? 1 : -1;
   const width = 0.52;
   /* [start, length] along the lead, from its tip towards the body */
@@ -77,15 +96,8 @@ const Lead = ({ side, x, y, wired }: (typeof leads)[number]) => {
     const a = towards > 0 ? start : -start - length;
     return flat ? { x: x + a, y: y - thick / 2, width: length, height: thick } : { x: x - thick / 2, y: y + a, width: thick, height: length };
   };
-  const via = flat ? { cx: x - towards * 0.95, cy: y } : { cx: x, cy: y - towards * 0.95 };
   return (
     <>
-      {!wired && (
-        <g stroke="hsl(var(--primary))" strokeWidth="0.12" opacity="0.55">
-          <path d={`M${x} ${y}L${via.cx} ${via.cy}`} />
-          <circle {...via} r="0.26" fill="hsl(var(--background))" />
-        </g>
-      )}
       {/* Solder pad, foot, then the shoulder rising into the body */}
       <rect {...rect(-0.25, 1.15, 0.72)} rx="0.12" fill="hsl(var(--primary) / 0.35)" />
       <rect {...rect(0, LEAD, width)} rx="0.08" fill={`url(#lead-${flat ? "h" : "v"})`} />
@@ -110,7 +122,7 @@ const inBody = (side: Side, along: number, deep: number) => ({
 
 /* What the lid hides: a lead-frame finger per pin, narrowing towards the die,
    and a bond wire from its tip to a pad on the die. */
-const frame = leads.map(({ side, i }) => {
+const frame = leads.map(({ side, i, shade }) => {
   const outer = FIRST_PIN + i * PITCH;
   const spread = (span: number) => (CHIP.size - span) / 2 + (i * span) / (SIDE_PINS - 1);
   /* The outermost pins start inside the cavity corners. */
@@ -121,7 +133,7 @@ const frame = leads.map(({ side, i }) => {
   return {
     key: `${side}${i}`,
     number: { value: pinNumber(side, i), at: inBody(side, outer, 1.3) },
-    shade: pinShade.get(`${side}${i}`) ?? POWER,
+    shade,
     finger: `M${at(start - 0.32, CAVITY)}L${at(tip - 0.16, 4.5)}L${at(tip + 0.16, 4.5)}L${at(start + 0.32, CAVITY)}Z`,
     wire: `M${at(tip, 4.4)}Q${at((tip + pad) / 2 + (pad - tip) * 0.2, 5.4)} ${at(pad, DIE + 0.45)}`,
     pad: inBody(side, pad, DIE + 0.45),
@@ -264,73 +276,103 @@ const Chip = () => {
   );
 };
 
-const Panel = ({ group, shade }: { group: PinGroup; shade: string }) => (
-  <section
-    className="absolute flex flex-col justify-center gap-[0.6em] rounded-[0.7em] border bg-card px-[1em]"
-    style={{ borderColor: `color-mix(in srgb, ${shade} 40%, transparent)`, [group.column]: 0, top: `${group.y}em`, width: `${PANEL}em`, height: `${group.height}em` }}
-  >
-    {/* Where the traces land */}
-    <span
-      className={`absolute top-1/2 -translate-y-1/2 w-[0.35em] rounded-full ${group.column === "left" ? "-right-[0.2em]" : "-left-[0.2em]"}`}
-      style={{ height: `${group.pins.length * BUS_PITCH + 0.5}em`, background: shade }}
-      aria-hidden="true"
-    />
-    <h2 className="leading-none" style={{ color: shade }}>
-      {group.name}
-    </h2>
-    <ul className="flex flex-wrap gap-[0.45em]">
-      {group.pins.map(([label, icon], k) => (
-        <li key={label} className="flex items-center gap-[0.4em] rounded-[0.4em] border border-border bg-secondary px-[0.5em] py-[0.35em] leading-none whitespace-nowrap text-foreground">
-          <span className="text-[0.72em] text-muted-foreground tabular-nums">{pinNumber(group.side, group.first + k)}</span>
-          <TechIcon icon={icon} className="w-[1.1em] h-[1.1em]" />
-          {label}
-        </li>
-      ))}
-    </ul>
-  </section>
-);
+const Label = ({ side, i, shade, children }: { side: Side; i: number; shade: string; children: ReactNode }) => {
+  const along = labelAt(side, i);
+  const depth = labelDepth(side, i);
+  const place: CSSProperties = isFlat(side)
+    ? { top: `${along - LABEL / 2}em`, [side === "left" ? "right" : "left"]: `${W - depth}em` }
+    : { left: `${along}em`, [side]: `${depth - LABEL / 2}em`, transform: "translateX(-50%)" };
+  return (
+    <li
+      className={`absolute flex items-center gap-[0.4em] rounded-[0.45em] border px-[0.5em] leading-none whitespace-nowrap text-foreground ${side === "left" ? "flex-row-reverse" : ""}`}
+      style={{
+        ...place,
+        height: `${LABEL}em`,
+        borderColor: `color-mix(in srgb, ${shade} 55%, transparent)`,
+        background: `color-mix(in srgb, ${shade} 10%, hsl(var(--card)))`,
+      }}
+    >
+      <span className="text-[0.7em] text-muted-foreground tabular-nums">{pinNumber(side, i)}</span>
+      {children}
+    </li>
+  );
+};
 
-/** My skills wired to the pins of a microcontroller, as wide as the page. */
+/** A group's labels, and its name on a line along the edge of the figure. */
+const Group = ({ group: { name, side, first, pins }, shade }: { group: PinGroup; shade: string }) => {
+  const flat = isFlat(side);
+  const reach = flat ? 0.7 : 2.7;
+  const start = labelAt(side, first) - reach;
+  const length = labelAt(side, first + pins.length - 1) + reach - start;
+  return (
+    <section>
+      <h2
+        className={`absolute flex items-center justify-center leading-none whitespace-nowrap ${flat ? "[writing-mode:vertical-rl]" : ""} ${side === "left" ? "rotate-180" : ""}`}
+        style={{
+          color: shade,
+          [flat ? "top" : "left"]: `${start}em`,
+          [flat ? "height" : "width"]: `${length}em`,
+          [flat ? "width" : "height"]: flat ? "1.6em" : "1.3em",
+          [side]: 0,
+          /* The left names are turned round, and their line with them */
+          [{ left: "borderLeft", right: "borderLeft", top: "borderBottom", bottom: "borderTop" }[side]]: `0.14em solid ${shade}`,
+        }}
+      >
+        {name}
+      </h2>
+      <ul>
+        {pins.map(([label, icon], k) => (
+          <Label key={label} side={side} i={first + k} shade={shade}>
+            <TechIcon icon={icon} className="w-[1.1em] h-[1.1em]" />
+            {label}
+          </Label>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
+/** My skills on the pins of a microcontroller, as wide as the page. */
 const Pinout = () => (
   <TerminalFrame command="./pinout --package lqfp72">
-    <div className="p-4 2xl:p-5">
+    <div className="p-4">
       <div className="[container-type:inline-size]">
-        <div className="relative w-[120em] h-[44em] text-[calc(100cqw/120)]">
+        <div className="relative w-[120em] h-[47em] text-[calc(100cqw/120)]">
           <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 w-full h-full" fill="none" aria-hidden="true">
-            <g>
-              {routes.map((group, g) => (
-                <path key={g} d={group.join("")} stroke={shadeOf(g)} strokeWidth="0.12" opacity="0.55" />
-              ))}
-              {routes.map((group, g) =>
-                [0, Math.ceil(group.length / 2)].map((k, n) => (
+            {leads.map(({ side, i, route, shade }) => (
+              <path key={`${side}${i}`} d={route} stroke={shade} strokeWidth="0.11" opacity="0.6" />
+            ))}
+            {leads.map(
+              ({ side, i, route, shade }, n) =>
+                shade !== SYSTEM &&
+                n % 3 === 1 && (
                   <path
-                    key={`${g}-${k}`}
-                    d={group[k]}
+                    key={`${side}${i}`}
+                    d={route}
                     pathLength={100}
                     className="animate-signal"
-                    stroke={shadeOf(g)}
-                    strokeWidth="0.24"
+                    stroke={shade}
+                    strokeWidth="0.22"
                     strokeLinecap="round"
-                    style={{ animationDuration: "3.6s", animationDelay: `${-((g * 1.3 + n * 1.9) % 3.6)}s`, animationDirection: n ? "reverse" : "normal" }}
+                    style={{ animationDuration: "3.6s", animationDelay: `${-((n * 1.3) % 3.6)}s`, animationDirection: n % 2 ? "reverse" : "normal" }}
                   />
-                )),
-              )}
-            </g>
+                ),
+            )}
             <Chip />
           </svg>
           {pinGroups.map((group, g) => (
-            <Panel key={group.name} group={group} shade={shadeOf(g)} />
+            <Group key={group.name} group={group} shade={shadeOf(g)} />
           ))}
+          <ul aria-label="System pins">
+            {systemPins.map(({ side, index, label, role }) => (
+              <Label key={label} side={side} i={index} shade={SYSTEM}>
+                <span className="text-muted-foreground">{label}</span>
+                {role && <span className="text-[0.85em] text-muted-foreground/80">{role}</span>}
+              </Label>
+            ))}
+          </ul>
         </div>
       </div>
-      <ul className="mt-4 flex flex-wrap justify-center gap-x-8 gap-y-1 text-sm text-muted-foreground">
-        <li className="text-foreground">Figure 1. LQFP72, top view, lid removed</li>
-        {powerPins.map((pin) => (
-          <li key={pin.label}>
-            {pin.number} <span className="text-foreground">{pin.label}</span> {pin.role}
-          </li>
-        ))}
-      </ul>
     </div>
   </TerminalFrame>
 );
