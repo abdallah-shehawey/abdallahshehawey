@@ -12,7 +12,7 @@ const NotFound = () => {
 
   return (
     <PageTransition>
-      <section className="min-h-[calc(100dvh-4rem)] flex items-center justify-center circuit-pattern">
+      <section className="min-h-[calc(100dvh-4rem)] flex items-center justify-center">
         <div className="text-center px-6">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-destructive/30 text-destructive text-sm font-mono bg-destructive/5 mb-6">
             <TriangleAlert className="w-4 h-4" />

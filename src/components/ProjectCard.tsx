@@ -2,6 +2,8 @@ import { forwardRef, type Ref } from "react";
 import { motion } from "framer-motion";
 import { Github, ArrowUpRight } from "lucide-react";
 import { easeOutExpo, hoverLift } from "@/lib/motion";
+import TechIcon from "@/components/TechIcon";
+import TechTag from "@/components/TechTag";
 import type { Project } from "@/data/projects";
 
 /* Cards with a repo are one big link (click anywhere opens GitHub).
@@ -26,13 +28,11 @@ const cardClass =
   "group relative flex flex-col p-5 rounded-xl border-glow bg-card/60 hover:bg-card/80 transition-colors duration-300";
 
 const ProjectCard = forwardRef<HTMLElement, { project: Project }>(({ project }, ref) => {
-  const Icon = project.icon;
-
   const body = (
     <>
       <div className="flex items-start gap-3 mb-3 pr-8">
         <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors shrink-0">
-          <Icon className="w-5 h-5 text-primary" />
+          <TechIcon icon={project.icon} className="w-6 h-6" />
         </div>
         <h3 className="font-semibold font-mono text-foreground text-sm leading-tight">
           {project.title}
@@ -43,12 +43,7 @@ const ProjectCard = forwardRef<HTMLElement, { project: Project }>(({ project }, 
 
       <div className="flex flex-wrap gap-1.5 mt-auto">
         {project.tags.map((tag) => (
-          <span
-            key={tag}
-            className="px-2 py-0.5 text-xs rounded-full bg-secondary text-secondary-foreground"
-          >
-            {tag}
-          </span>
+          <TechTag key={tag} label={tag} />
         ))}
       </div>
 

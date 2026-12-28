@@ -34,10 +34,11 @@ const Projects = () => {
 
   return (
     <PageTransition>
-      <section className="py-20 circuit-pattern">
-        <div className="w-full max-w-[1700px] mx-auto px-6 md:px-12">
+      <section className="py-20">
+        <div className="page-container">
           <PageHeader
             tag="projects"
+            art="bus"
             title={
               <>
                 My <span className="text-gradient">Projects</span>

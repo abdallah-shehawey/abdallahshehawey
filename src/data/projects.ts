@@ -1,33 +1,20 @@
-import type { LucideIcon } from "lucide-react";
+import type { TechIcon } from "@/data/tech";
 import {
   Battery,
-  BookOpen,
-  BookText,
-  Calculator,
   Car,
-  CircuitBoard,
   Clock,
-  Cloud,
-  Code2,
-  Container,
-  Cpu,
   Gamepad2,
   Globe,
   GraduationCap,
   Home,
   Landmark,
-  Layers,
   Lightbulb,
   Link,
-  MessageCircle,
-  MessagesSquare,
   Music,
   Package,
-  Settings,
   Shield,
   Sprout,
   Terminal,
-  Trophy,
   Vote,
   Wrench,
   Zap,
@@ -44,7 +31,7 @@ export interface ProjectVariant {
 export interface Project {
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: TechIcon;
   tags: string[];
   group: ProjectGroup;
   /** GitHub repo — projects with a link are listed first and open on click. */
@@ -94,7 +81,7 @@ export const projects: Project[] = [
     title: "STM32 COTS Driver Libraries",
     description:
       "Bare-metal driver libraries for three STM32 boards (F103, F401, F446) — RCC, GPIO, NVIC, UART, SPI, DMA — built without vendor HAL",
-    icon: Cpu,
+    icon: "st",
     tags: ["ARM Cortex-M", "STM32", "Bare-metal"],
     group: "Embedded",
     github: "https://github.com/abdallah-shehawey/COTS-STM32F446xx",
@@ -103,6 +90,15 @@ export const projects: Project[] = [
       { label: "F401", url: "https://github.com/abdallah-shehawey/COTS-STM32F401xx" },
       { label: "F446", url: "https://github.com/abdallah-shehawey/COTS-STM32F446xx" },
     ],
+  },
+  {
+    title: "RTOS from Scratch on AVR",
+    description:
+      "A lightweight real-time operating system stack for AVR microcontrollers — scheduler and task management built from first principles",
+    icon: "freertos",
+    tags: ["RTOS", "Scheduler", "AVR"],
+    group: "Embedded",
+    github: "https://github.com/abdallah-shehawey/RTOS-AVR",
   },
   {
     title: "MP3 Player",
@@ -117,19 +113,10 @@ export const projects: Project[] = [
     title: "ATmega32 Driver Suite",
     description:
       "Complete MCAL/HAL driver library for the ATmega32 family — DIO, ADC, UART, I2C, SPI, PWM, EEPROM and more, written from scratch",
-    icon: CircuitBoard,
+    icon: "atmega",
     tags: ["AVR", "MCAL / HAL", "Embedded C"],
     group: "Embedded",
     github: "https://github.com/abdallah-shehawey/ATMega32-Drivers",
-  },
-  {
-    title: "RTOS from Scratch on AVR",
-    description:
-      "A lightweight real-time operating system stack for AVR microcontrollers — scheduler and task management built from first principles",
-    icon: Layers,
-    tags: ["RTOS", "Scheduler", "AVR"],
-    group: "Embedded",
-    github: "https://github.com/abdallah-shehawey/RTOS-AVR",
   },
   {
     title: "Bank Database",
@@ -189,7 +176,7 @@ export const projects: Project[] = [
     title: "Instructions Decoder",
     description:
       "An assembler written in C that decodes and executes custom instructions efficiently",
-    icon: Calculator,
+    icon: "assembly",
     tags: ["C", "Assembler", "Parsing"],
     group: "Embedded",
     github: "https://github.com/abdallah-shehawey/Assempler",
@@ -198,7 +185,7 @@ export const projects: Project[] = [
     title: "C Projects",
     description:
       "A collection of projects written in the C language",
-    icon: Code2,
+    icon: "c",
     tags: ["C", "Data Structures", "Console"],
     group: "Embedded",
     github: "https://github.com/abdallah-shehawey/C-Project",
@@ -207,7 +194,7 @@ export const projects: Project[] = [
     title: "ICPC Assiut Sheet",
     description:
       "Problem-solving solutions for the ICPC Assiut University training sheet",
-    icon: Trophy,
+    icon: "cplusplus",
     tags: ["C++", "Problem Solving", "ICPC"],
     group: "Embedded",
     github: "https://github.com/abdallah-shehawey/PS_Assuit_Sheet",
@@ -216,7 +203,7 @@ export const projects: Project[] = [
     title: "CAN Bus Analyzer",
     description:
       "Implemented a tool to monitor and debug CAN bus communication",
-    icon: Cpu,
+    icon: "can",
     tags: ["CAN", "Diagnostics", "STM32"],
     group: "Embedded",
   },
@@ -247,7 +234,7 @@ export const projects: Project[] = [
     title: "IoT Weather Station",
     description:
       "Built an IoT-based weather station using ESP32 and cloud services",
-    icon: Cloud,
+    icon: "espressif",
     tags: ["ESP32", "IoT", "Cloud"],
     group: "Embedded",
   },
@@ -270,8 +257,8 @@ export const projects: Project[] = [
   {
     title: "WhatsApp Desktop for Linux",
     description:
-      "Unofficial WhatsApp Web desktop client for Linux on Electron — tray integration, native notifications, voice/video calls, system fonts and Arabic text fixes; shipped as rpm, deb and Arch packages",
-    icon: MessageCircle,
+      "Unofficial WhatsApp Web desktop client for Linux on Electron — several accounts, tray and native notifications, calls, themes, a passcode lock and proper Arabic text; shipped as rpm, deb and Arch packages",
+    icon: "whatsapp",
     tags: ["Electron", "Linux Desktop", "Packaging"],
     group: "Linux",
     github: "https://github.com/abdallah-shehawey/whatsapp-desktop",
@@ -280,7 +267,7 @@ export const projects: Project[] = [
     title: "WhatsApp GTK4 Client",
     description:
       "A ~120 KB WhatsApp Web client written in C on GTK4 + WebKitGTK 6 — working image paste, tray unread badge, per-message notifications and desktop-font rendering",
-    icon: MessagesSquare,
+    icon: "whatsapp",
     tags: ["C", "GTK4", "WebKitGTK"],
     group: "Linux",
     github: "https://github.com/abdallah-shehawey/whatsapp",
@@ -298,7 +285,7 @@ export const projects: Project[] = [
     title: "Linux Shells & Utilities in C",
     description:
       "Linux system programming in C — pwd, echo, cat, cp and mv rebuilt from scratch, a series of shells (femto → pico → nano → micro) and fork/exec process demos",
-    icon: Terminal,
+    icon: "bash",
     tags: ["C", "Syscalls", "Shell"],
     group: "Linux",
     github: "https://github.com/abdallah-shehawey/SPL-Udemy",
@@ -316,7 +303,7 @@ export const projects: Project[] = [
     title: "dotfiles-linux",
     description:
       "Personal Ubuntu and Fedora dotfiles, apps and system customization — Zsh, Neovim, GNOME and themes for a consistent dev environment on a new machine",
-    icon: Settings,
+    icon: "zsh",
     tags: ["Linux", "Zsh", "Neovim"],
     group: "Linux",
     github: "https://github.com/abdallah-shehawey/dotfiles-linux",
@@ -325,7 +312,7 @@ export const projects: Project[] = [
     title: "Linux Simple Shell",
     description:
       "A simple command shell for Linux written in C",
-    icon: Terminal,
+    icon: "bash",
     tags: ["Linux", "C", "Shell"],
     group: "Linux",
     github: "https://github.com/abdallah-shehawey/Linux-Simple-Shell",
@@ -334,7 +321,7 @@ export const projects: Project[] = [
     title: "Embedded Linux Notes",
     description:
       "Personal notes and resources from a self-study journey into Embedded Linux — a living document of the learning process",
-    icon: BookOpen,
+    icon: "linux",
     tags: ["Embedded Linux", "Notes", "Self-study"],
     group: "Notes",
     github: "https://github.com/abdallah-shehawey/Embedded-Linux-Notes",
@@ -352,7 +339,7 @@ export const projects: Project[] = [
     title: "DevOps Track (DEPI)",
     description:
       "DevOps training materials and hands-on labs from the Digital Egypt Pioneers Initiative — CI/CD, Linux, Git, Docker and cloud fundamentals",
-    icon: Container,
+    icon: "docker",
     tags: ["DevOps", "Docker", "CI/CD"],
     group: "Notes",
     github: "https://github.com/abdallah-shehawey/DevOps",
@@ -388,7 +375,7 @@ export const projects: Project[] = [
     title: "Daftar Accounts",
     description:
       "Desktop ledger app for customer accounts with a full Arabic RTL UI — transactions, totals, PDF statements and CSV export",
-    icon: BookText,
+    icon: "python",
     tags: ["Python", "PySide6 / Qt", "Desktop"],
     group: "Web",
     github: "https://github.com/abdallah-shehawey/QT-Application",

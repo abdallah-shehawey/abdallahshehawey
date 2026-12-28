@@ -1,15 +1,18 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight, Award, Github, GraduationCap, Radio, Cpu, Camera, MonitorSmartphone } from "lucide-react";
+import { ArrowRight, Award, Github, GraduationCap, MonitorSmartphone } from "lucide-react";
 import { smooth } from "@/lib/motion";
 import { featuredProject } from "@/data/projects";
+import TechIcon from "@/components/TechIcon";
+import TechTag from "@/components/TechTag";
+import ArtFigure from "@/components/ArtFigure";
 
 /* The V2X system chain, rendered as monospace "hardware nodes" — a pure-CSS
    nod to the real architecture (STM32 → ESP32 → Raspberry Pi → dashboard). */
 const systemChain = [
-  { icon: Cpu, name: "STM32F446RE", detail: "FreeRTOS safety core · 5 ADAS modules · 50 ms cycle" },
-  { icon: Radio, name: "2× ESP32-S3", detail: "ESP-NOW V2V radio bridge between vehicles" },
-  { icon: Camera, name: "Raspberry Pi", detail: "IPC hub · MQTT V2N · ONNX pedestrian AI" },
+  { icon: "st", name: "STM32F446RE", detail: "FreeRTOS safety core · 5 ADAS modules · 50 ms cycle" },
+  { icon: "espressif", name: "2× ESP32-S3", detail: "ESP-NOW V2V radio bridge between vehicles" },
+  { icon: "raspberrypi", name: "Raspberry Pi", detail: "IPC hub · MQTT V2N · ONNX pedestrian AI" },
   { icon: MonitorSmartphone, name: "Driver Interface", detail: "Live telemetry dashboard + phone remote control" },
 ];
 
@@ -50,7 +53,7 @@ const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
           </span>
         </div>
 
-        <div className={`grid gap-8 ${isTeaser ? "" : "lg:grid-cols-[1.2fr_1fr]"}`}>
+        <div className={`grid gap-8 lg:gap-14 ${isTeaser ? "lg:grid-cols-[1.2fr_1fr]" : "lg:grid-cols-[1fr_1.15fr]"}`}>
           {/* Overview */}
           <div>
             <h3 className="text-2xl md:text-3xl font-bold font-mono mb-2">
@@ -87,12 +90,7 @@ const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
 
             <div className="flex flex-wrap gap-1.5 mb-8">
               {featuredProject.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-3 py-1 text-xs rounded-full bg-secondary text-secondary-foreground"
-                >
-                  {tag}
-                </span>
+                <TechTag key={tag} label={tag} />
               ))}
             </div>
 
@@ -118,13 +116,12 @@ const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
             </div>
           </div>
 
-          {/* Architecture chain (full variant only) */}
-          {!isTeaser && (
+          {/* Teaser: the architecture chain. Full: the simulation, which draws the same boards. */}
+          {isTeaser ? (
             <div className="hidden lg:flex flex-col justify-center">
               <p className="text-xs font-mono text-muted-foreground mb-4">// system architecture</p>
               <div className="space-y-0">
                 {systemChain.map((node, i) => {
-                  const Icon = node.icon;
                   return (
                     <div key={node.name}>
                       <motion.div
@@ -135,7 +132,7 @@ const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
                         transition={smooth(0.1 + i * 0.1)}
                       >
                         <div className="p-2.5 rounded-lg bg-primary/10 shrink-0">
-                          <Icon className="w-5 h-5 text-primary" />
+                          <TechIcon icon={node.icon} className="w-6 h-6" />
                         </div>
                         <div>
                           <div className="font-mono font-semibold text-sm text-foreground">{node.name}</div>
@@ -151,6 +148,16 @@ const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
                   );
                 })}
               </div>
+            </div>
+          ) : (
+            <div className="self-center">
+              <ArtFigure
+                name="v2x"
+                alt="Animated simulation: a car stops for a hidden crossing car heard over ESP-NOW, for a red light sent over MQTT, and for a pedestrian seen by the camera, while the STM32 safety core shows each check"
+                width={900}
+                height={496}
+                wideFrom={1800}
+              />
             </div>
           )}
         </div>

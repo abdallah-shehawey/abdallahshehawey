@@ -64,6 +64,9 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 4rem; /* Account for fixed navbar */
+    /* Above 1800px the whole rem scale grows with the screen (16px at 1800,
+       20px at 2560), so wide monitors get a bigger page, not stretched text. */
+    font-size: clamp(100%, 40.8% + 0.526vw, 150%);
   }
 
   body {
@@ -86,6 +89,21 @@
   code,
   pre {
     font-family: "JetBrains Mono", monospace;
+  }
+}
+
+@layer components {
+  /* The one page width: edge to edge with a gutter that grows with the screen.
+     Navbar, sections and footer share it, so their edges always line up. */
+  .page-container {
+    @apply w-full mx-auto px-6;
+    max-width: 160rem;
+  }
+
+  @media (min-width: 768px) {
+    .page-container {
+      padding-inline: clamp(3rem, 5vw, 10rem);
+    }
   }
 }
 
@@ -114,19 +132,15 @@
       0 0 20px hsl(var(--primary) / 0.1);
   }
 
-  .circuit-pattern {
-    background-image:
-      linear-gradient(hsl(var(--circuit) / 0.1) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--circuit) / 0.1) 1px, transparent 1px);
-    background-size: 50px 50px;
+  /* A message crossing its lane from edge to edge (the lane is a size container). */
+  .animate-packet {
+    animation: packet 12s linear infinite;
   }
 
-  .animate-aurora {
-    animation: aurora 18s ease-in-out infinite;
-  }
-
-  .animate-float {
-    animation: float 7s ease-in-out infinite;
+  /* A signal running along a trace (its path carries pathLength={100}). */
+  .animate-signal {
+    stroke-dasharray: 7 93;
+    animation: signal 5s linear infinite;
   }
 
   .animate-pulse-glow {
@@ -140,37 +154,25 @@
   .animate-fade-in {
     animation: fade-in 0.6s ease both;
   }
-
-  .animate-scale-in {
-    animation: scale-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
 }
 
 /* Keyframes animate transform/opacity only, so they run on the GPU compositor
    and never touch layout — this is what keeps everything smooth. */
-@keyframes aurora {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.7;
+@keyframes packet {
+  from {
+    transform: translateX(-100%);
   }
-  33% {
-    transform: translate3d(4%, -6%, 0) scale(1.15);
-    opacity: 1;
-  }
-  66% {
-    transform: translate3d(-5%, 4%, 0) scale(0.95);
-    opacity: 0.55;
+  to {
+    transform: translateX(100cqw);
   }
 }
 
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
+@keyframes signal {
+  from {
+    stroke-dashoffset: 7;
   }
-  50% {
-    transform: translateY(-14px);
+  to {
+    stroke-dashoffset: -93;
   }
 }
 
@@ -204,17 +206,6 @@
   }
 }
 
-@keyframes scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 /* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 8px;
@@ -244,5 +235,11 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* A moving signal says nothing when it cannot move. */
+  .animate-signal,
+  .animate-packet {
+    display: none;
   }
 }

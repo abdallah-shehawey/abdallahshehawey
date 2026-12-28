@@ -1,98 +1,53 @@
-import { Github, Linkedin, Mail, Phone, MapPin, ArrowRight, BookOpen } from "lucide-react";
+import { Github, Linkedin, Mail, MapPin, Phone, ArrowRight, BookOpen, CircuitBoard, Timer, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BLOG_URL } from "@/data/nav";
+import TechIcon from "@/components/TechIcon";
+import { PortraitTraces } from "@/components/CircuitArt";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
-import { WHATSAPP_URL } from "@/data/contact";
+import { WHATSAPP_DISPLAY, WHATSAPP_NUMBER, WHATSAPP_URL } from "@/data/contact";
 
-/* All animation here is pure CSS (compositor-only transform/opacity), so the
-   main thread stays free — same approach as linkora's aurora background.
+const stats = [
+  { value: "650+", label: "Training hours", icon: Timer },
+  { value: "20+", label: "Embedded projects", icon: CircuitBoard },
+  { value: "5★", label: "HackerRank C", icon: "c" },
+  { value: "200+", label: "Students trained", icon: Users },
+];
+
+const contactLinks = [
+  { icon: Mail, label: "shehawey9@gmail.com", href: "mailto:shehawey9@gmail.com" },
+  { icon: Phone, label: WHATSAPP_DISPLAY, href: `tel:+${WHATSAPP_NUMBER}` },
+  { icon: WhatsAppIcon, label: "WhatsApp", href: WHATSAPP_URL, external: true },
+  { icon: Github, label: "GitHub", href: "https://github.com/abdallah-shehawey", external: true },
+  { icon: Linkedin, label: "LinkedIn", href: "https://linkedin.com/in/abdallah-shehawey", external: true },
+];
+
+/* Entrance animation is pure CSS (compositor-only transform/opacity), and
    prefers-reduced-motion is honoured globally in index.css. */
 const HeroSection = () => {
   return (
-    <section className="relative min-h-[calc(100dvh-4rem)] flex items-center justify-center overflow-hidden circuit-pattern py-16">
-      {/* Aurora background blobs, phase-shifted with negative delays */}
-      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div className="animate-aurora absolute top-20 left-10 w-72 h-72 rounded-full bg-primary/15 blur-3xl will-change-transform" />
-        <div
-          className="animate-aurora absolute bottom-20 right-10 w-96 h-96 rounded-full bg-accent/10 blur-3xl will-change-transform"
-          style={{ animationDelay: "-6s" }}
-        />
-        <div
-          className="animate-aurora hidden md:block absolute top-1/3 right-1/3 w-64 h-64 rounded-full bg-primary/10 blur-3xl will-change-transform"
-          style={{ animationDelay: "-12s" }}
-        />
-      </div>
-
-      <div className="w-full max-w-[1700px] mx-auto px-6 md:px-12 relative z-10">
-        <div className="flex flex-col lg:flex-row items-center gap-12 justify-between">
-          {/* Text Content */}
-          <div className="flex-1 text-center lg:text-left max-w-3xl lg:max-w-none">
-            <div className="animate-fade-up inline-block mb-4" style={{ animationDelay: "0.05s" }}>
-              <span className="px-4 py-2 rounded-full border border-primary/30 text-primary text-sm font-mono bg-primary/5">
-                &lt;Embedded Software Engineer &amp; PCB Designer /&gt;
-              </span>
-            </div>
-
-            <h1
-              className="animate-fade-up text-4xl md:text-6xl lg:text-7xl font-bold mb-6 font-mono"
-              style={{ animationDelay: "0.15s" }}
-            >
-              <span className="text-foreground">Abdallah </span>
-              <span className="text-gradient">Shehawey</span>
-            </h1>
-
-            <p
-              className="animate-fade-up text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl"
-              style={{ animationDelay: "0.25s" }}
-            >
-              Embedded Software Engineer &amp; PCB Designer at NiroTronix — writing C firmware
-              for STM32, AVR and PIC and designing the boards it runs on in KiCad. From
-              bare-metal drivers and RTOS to AUTOSAR and Embedded Linux, with a focus on the
-              automotive field.
+    <section className="relative overflow-hidden border-b border-border lg:min-h-[calc(100dvh-4rem)] flex flex-col">
+      <div className="relative flex-1 flex items-center page-container py-12 lg:py-14">
+        <div className="w-full grid lg:grid-cols-[1fr_auto] items-center gap-12 lg:gap-24">
+          {/* Text content */}
+          <div className="animate-fade-up">
+            <p className="inline-block mb-6 px-4 py-2 rounded-full border border-primary/30 text-primary text-sm font-mono bg-primary/5">
+              &lt;Embedded Software Engineer &amp; PCB Designer /&gt;
             </p>
 
-            {/* Contact Info */}
-            <div
-              className="animate-fade-up flex flex-wrap gap-4 justify-center lg:justify-start mb-8"
-              style={{ animationDelay: "0.35s" }}
-            >
-              <a
-                href="mailto:shehawey9@gmail.com"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors text-sm"
-              >
-                <Mail className="w-4 h-4 text-primary" />
-                <span>shehawey9@gmail.com</span>
-              </a>
-              <a
-                href="tel:+201501899476"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors text-sm"
-              >
-                <Phone className="w-4 h-4 text-primary" />
-                <span>+20 150 189 9476</span>
-              </a>
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors text-sm"
-              >
-                <WhatsAppIcon className="w-4 h-4 text-primary" />
-                <span>WhatsApp</span>
-              </a>
-              <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary text-sm">
-                <MapPin className="w-4 h-4 text-primary" />
-                <span>El Obour, Egypt</span>
-              </div>
-            </div>
+            <h1 className="text-5xl md:text-6xl 2xl:text-8xl leading-[1.08] mb-6">
+              Abdallah <span className="text-gradient">Shehawey</span>
+            </h1>
 
-            {/* Primary actions + social links */}
-            <div
-              className="animate-fade-up flex flex-wrap items-center gap-4 justify-center lg:justify-start"
-              style={{ animationDelay: "0.45s" }}
-            >
+            <p className="text-lg md:text-xl 2xl:text-2xl leading-relaxed 2xl:leading-relaxed text-foreground/75 mb-9 max-w-[38rem] 2xl:max-w-[46rem]">
+              I write C firmware for STM32, AVR and PIC at NiroTronix, and design the boards
+              it runs on in KiCad. My focus is automotive: bare-metal drivers, RTOS, AUTOSAR
+              and Embedded Linux.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-4 mb-10">
               <Link
                 to="/projects"
-                className="flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-semibold hover:glow-primary hover:-translate-y-0.5 active:translate-y-0 transition-[transform,background-color,box-shadow] duration-200 group"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors group"
               >
                 View My Work
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -101,87 +56,74 @@ const HeroSection = () => {
                 href={BLOG_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 px-6 py-3 rounded-lg border border-primary/30 text-primary font-semibold hover:bg-primary/10 hover:-translate-y-0.5 active:translate-y-0 transition-[transform,background-color] duration-200 group"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-primary/30 text-primary bg-background/60 hover:bg-primary/10 transition-colors"
               >
                 <BookOpen className="w-5 h-5" />
                 Read My Blog
               </a>
-              <a
-                href="https://github.com/abdallah-shehawey"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub profile"
-                className="p-3 rounded-lg border-glow bg-card hover:bg-primary/10 hover:-translate-y-0.5 transition-[transform,background-color] duration-200 group"
-              >
-                <Github className="w-6 h-6 text-primary group-hover:scale-110 transition-transform" />
-              </a>
-              <a
-                href="https://linkedin.com/in/abdallah-shehawey"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn profile"
-                className="p-3 rounded-lg border-glow bg-card hover:bg-primary/10 hover:-translate-y-0.5 transition-[transform,background-color] duration-200 group"
-              >
-                <Linkedin className="w-6 h-6 text-primary group-hover:scale-110 transition-transform" />
-              </a>
             </div>
+
+            <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+              {contactLinks.map(({ icon: Icon, label, href, external }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+                    className="inline-flex items-center gap-2 py-2 text-foreground/70 hover:text-primary transition-colors"
+                  >
+                    <Icon className="w-4 h-4 text-primary" />
+                    {label}
+                  </a>
+                </li>
+              ))}
+              <li className="inline-flex items-center gap-2 py-2 text-foreground/70">
+                <MapPin className="w-4 h-4 text-primary" />
+                El Obour, Egypt
+              </li>
+            </ul>
           </div>
 
-          {/* Animated Circuit/Chip Illustration */}
-          <div className="animate-scale-in flex-1 flex justify-center" style={{ animationDelay: "0.3s" }}>
-            <div className="relative w-80 h-80 md:w-96 md:h-96">
-              {/* Main chip, gently floating like linkora's phone mockup */}
-              <div className="animate-float absolute inset-8 rounded-2xl border-2 border-primary/50 bg-card/80 backdrop-blur-sm glow-primary will-change-transform">
-                <div className="absolute inset-4 rounded-xl border border-primary/30 flex flex-col items-center justify-center overflow-hidden">
-                  <img
-                    src="/abdallah-shehawey.webp"
-                    alt="Abdallah Shehawey"
-                    className="w-full h-full object-cover rounded-lg"
-                    loading="eager"
-                    width="320"
-                    height="320"
-                  />
-                </div>
-              </div>
-
-              {/* Circuit lines - hidden on mobile for better performance */}
-              <div className="hidden md:block" aria-hidden="true">
-                {[...Array(8)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="animate-pulse-glow absolute w-8 h-0.5 bg-gradient-to-r from-primary/50 to-transparent"
-                    style={{
-                      top: `${20 + i * 10}%`,
-                      left: 0,
-                      animationDelay: `${i * 0.3}s`,
-                    }}
-                  />
-                ))}
-                {[...Array(8)].map((_, i) => (
-                  <div
-                    key={`right-${i}`}
-                    className="animate-pulse-glow absolute w-8 h-0.5 bg-gradient-to-l from-primary/50 to-transparent"
-                    style={{
-                      top: `${20 + i * 10}%`,
-                      right: 0,
-                      animationDelay: `${i * 0.3 + 0.5}s`,
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
+          {/* Portrait */}
+          <div
+            className="animate-fade-in relative w-full max-w-sm mx-auto lg:mx-0 lg:mr-[6vw] lg:max-w-none lg:w-[min(32rem,calc((100dvh-17rem)*0.8))] lg:min-w-[19rem]"
+            style={{ animationDelay: "0.15s" }}
+          >
+            <PortraitTraces />
+            <figure className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-primary/30 bg-card shadow-2xl shadow-black/50">
+              <img
+                src="/abdallah-shehawey.webp"
+                alt="Abdallah Shehawey in a dark suit, holding his graduation project book"
+                className="w-full h-full object-cover"
+                loading="eager"
+                width="960"
+                height="1200"
+              />
+              <figcaption className="absolute inset-x-0 bottom-0 px-5 pb-4 pt-14 text-sm bg-gradient-to-t from-background via-background/80 to-transparent">
+                With my graduation project,{" "}
+                <Link to="/projects" className="text-primary underline-offset-4 hover:underline">
+                  V2X Collision Avoidance
+                </Link>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </div>
 
-      {/* Scroll indicator - hidden on mobile */}
-      <div
-        className="animate-fade-in hidden md:block absolute bottom-8 left-1/2 -translate-x-1/2"
-        style={{ animationDelay: "1s" }}
-      >
-        <div className="w-6 h-10 rounded-full border-2 border-primary/50 flex justify-center pt-2">
-          <div className="animate-pulse-glow w-1.5 h-3 rounded-full bg-primary" />
-        </div>
+      {/* Key numbers, kept inside the first screen on desktop */}
+      <div className="relative border-t border-border bg-card/40">
+        <dl className="page-container grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-6 py-7">
+          {stats.map((stat) => (
+            <div key={stat.label} className="flex items-center gap-4">
+              <div className="p-3 rounded-lg bg-primary/10 shrink-0">
+                <TechIcon icon={stat.icon} className="w-6 h-6" />
+              </div>
+              <div className="flex flex-col-reverse">
+                <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+                <dd className="text-3xl text-foreground tabular-nums">{stat.value}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

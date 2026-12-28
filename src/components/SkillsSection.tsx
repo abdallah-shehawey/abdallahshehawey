@@ -1,6 +1,10 @@
 import { motion } from "framer-motion";
 import { Code, Cpu, Terminal, Wifi, Layers, CircuitBoard, Microchip, Bug } from "lucide-react";
+import Pinout from "@/components/Pinout";
+import PageHeader from "@/components/PageHeader";
 import { smooth, hoverLift } from "@/lib/motion";
+import TechTag from "@/components/TechTag";
+import ArtFigure from "@/components/ArtFigure";
 
 const skills = {
   "Programming Languages": {
@@ -41,25 +45,43 @@ const softSkills = ["Problem Solving", "Team Collaboration", "Leadership", "Adap
 
 const SkillsSection = () => {
   return (
-    <section className="py-24 relative" id="skills">
-      <div className="w-full max-w-[1700px] mx-auto px-6 md:px-12">
+    <section className="pt-8 pb-24 relative" id="skills">
+      <div className="page-container">
+        <PageHeader
+          tag="skills"
+          art="chip"
+          compact
+          title={
+            <>
+              Technical <span className="text-gradient">Expertise</span>
+            </>
+          }
+          subtitle="From schematic capture and board layout to firmware, hardware integration, debugging and testing"
+        />
+
+        {/* All the skills on one chip. Below xl its pins would be too small to read
+            across the page, so phones and tablets get the upright drawing. */}
         <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={smooth()}
+          className="mb-14"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={smooth(0.1)}
         >
-          <span className="text-primary font-mono text-sm">&lt;skills&gt;</span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold font-mono mt-2 mb-4">
-            <span className="whitespace-nowrap">Technical <span className="text-gradient">Expertise</span></span>
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            From schematic capture and board layout to firmware, hardware integration, debugging and testing
-          </p>
+          <div className="hidden xl:block">
+            <Pinout />
+          </div>
+          <div className="xl:hidden">
+            <ArtFigure
+              name="pinout"
+              alt="Pinout drawing of a 72-pin chip named SHEHAWEY, with one skill on each pin, grouped into languages, microcontrollers, automotive, interfaces, debugging, embedded Linux, PCB design, toolchain and DevOps"
+              width={900}
+              height={874}
+              wideFrom={1280}
+            />
+          </div>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6 mb-12">
+        <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6 mb-16">
           {Object.entries(skills).map(([category, { icon: Icon, items }], index) => (
             <motion.div
               key={category}
@@ -78,12 +100,7 @@ const SkillsSection = () => {
               </div>
               <div className="flex flex-wrap gap-2">
                 {items.map((skill) => (
-                  <span
-                    key={skill}
-                    className="px-3 py-1 text-sm rounded-full bg-secondary text-secondary-foreground hover:bg-primary/20 hover:text-primary transition-colors cursor-default"
-                  >
-                    {skill}
-                  </span>
+                  <TechTag key={skill} label={skill} size="md" />
                 ))}
               </div>
             </motion.div>

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import PageTransition from "@/components/PageTransition";
 import PageHeader from "@/components/PageHeader";
+import CareerGraph from "@/components/CareerGraph";
 import { easeOutExpo, smooth, hoverLift } from "@/lib/motion";
 import { education, languages, certifications, experiences } from "@/data/resume";
 
@@ -195,10 +196,12 @@ const Resume = () => {
 
   return (
     <PageTransition>
-      <section className="py-20 circuit-pattern">
-        <div className="w-full max-w-[1700px] mx-auto px-6 md:px-12">
+      <section className="pt-8 pb-20">
+        <div className="page-container">
           <PageHeader
             tag="resume"
+            art="pwm"
+            compact
             title={
               <>
                 My <span className="text-gradient">Journey</span>
@@ -209,7 +212,7 @@ const Resume = () => {
 
           {/* Download CV */}
           <motion.div
-            className="flex justify-center mb-10"
+            className="flex justify-center mb-6"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={smooth(0.1)}
@@ -223,6 +226,16 @@ const Resume = () => {
               <Download className="w-5 h-5" />
               Download Full CV
             </a>
+          </motion.div>
+
+          {/* The whole road on one graph, before the details */}
+          <motion.div
+            className="mb-14"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={smooth(0.15)}
+          >
+            <CareerGraph />
           </motion.div>
 
           {/* Sub-tabs */}

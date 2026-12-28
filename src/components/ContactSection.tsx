@@ -4,6 +4,8 @@ import { Mail, Phone, MapPin, Github, Linkedin, Send, Loader2, CheckCircle } fro
 import { toast } from "sonner";
 import { z } from "zod";
 import { getSupabaseClient } from "@/lib/getSupabaseClient";
+import PageHeader from "@/components/PageHeader";
+import ContactLink from "@/components/ContactLink";
 import { smooth } from "@/lib/motion";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { WHATSAPP_DISPLAY, WHATSAPP_URL } from "@/data/contact";
@@ -88,26 +90,22 @@ const ContactSection = () => {
   };
 
   return (
-    <section className="py-24 relative" id="contact">
-      <div className="w-full max-w-[1700px] mx-auto px-6 md:px-12">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={smooth()}
-        >
-          <span className="text-primary font-mono text-sm">&lt;contact&gt;</span>
-          <h2 className="text-4xl md:text-5xl font-bold font-mono mt-2 mb-4">
-            Get In <span className="text-gradient">Touch</span>
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Feel free to reach out for collaborations, opportunities, or just a friendly chat about embedded systems!
-          </p>
-        </motion.div>
+    <section className="pt-12 pb-24 relative" id="contact">
+      <div className="page-container">
+        <PageHeader
+          tag="contact"
+          title={
+            <>
+              Get In <span className="text-gradient">Touch</span>
+            </>
+          }
+          subtitle="Feel free to reach out for collaborations, opportunities, or just a friendly chat about embedded systems!"
+        />
 
-        <div className="max-w-5xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-8">
+        <ContactLink className="mb-14" />
+
+        <div>
+          <div className="grid lg:grid-cols-[1fr_1.25fr] gap-6 lg:gap-8">
             {/* Contact Info */}
             <motion.div
               className="space-y-6"

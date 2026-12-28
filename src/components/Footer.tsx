@@ -2,6 +2,7 @@ import { Github, Linkedin, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
 import { navItems } from "@/data/nav";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { EdgeConnector } from "@/components/CircuitArt";
 import Logo from "@/components/Logo";
 import { WHATSAPP_URL } from "@/data/contact";
 
@@ -9,8 +10,9 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="py-12 border-t border-border bg-card/30">
-      <div className="w-full max-w-[1700px] mx-auto px-6 md:px-12">
+    <footer className="pb-12 bg-card/30">
+      <EdgeConnector />
+      <div className="page-container pt-12">
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
           {/* Logo & Copyright */}
           <div className="text-center md:text-left">
