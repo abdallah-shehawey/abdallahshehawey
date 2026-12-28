@@ -34,17 +34,18 @@ const Projects = () => {
 
   return (
     <PageTransition>
-      <section className="py-20">
+      <section className="pt-6 pb-20">
         <div className="page-container">
           <PageHeader
             tag="projects"
             art="bus"
+            compact
             title={
               <>
                 My <span className="text-gradient">Projects</span>
               </>
             }
-            subtitle="From bare-metal drivers to a full V2X system — most of it open source. Cards with a GitHub badge open the repository."
+            subtitle="From bare-metal drivers to a full V2X system, most of it open source"
           />
 
           {/* Graduation project spotlight */}

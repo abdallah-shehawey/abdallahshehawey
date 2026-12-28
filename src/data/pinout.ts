@@ -35,15 +35,15 @@ export const pinGroups: PinGroup[] = [
     pins: [["GNU", "gnu"], ["GCC", "gcc"], ["arm-none-eabi-gcc", "arm"], ["avr-gcc", "gcc"], ["XC8", "compiler"], ["GDB", "gdb"], ["Make", "make"]],
   },
   {
-    name: "OS & DevOps", column: "right", y: 0, height: 10, side: "top", first: 9,
+    name: "OS & DevOps", column: "right", y: 0, height: 8.2, side: "top", first: 9,
     pins: [["Linux", "linux"], ["Fedora", "fedora"], ["Ubuntu", "ubuntu"], ["zsh", "zsh"], ["Git", "git"], ["GitHub", "github"], ["Docker", "docker"], ["Ansible", "ansible"], ["Markdown", "markdown"]],
   },
   {
-    name: "Automotive", column: "right", y: 11, height: 5.8, side: "right", first: 0,
+    name: "Automotive", column: "right", y: 9.2, height: 6.7, side: "right", first: 0,
     pins: [["AUTOSAR", "autosar"], ["CAN", "can"], ["LIN", "lin"], ["DSRC / V2X", "v2x"]],
   },
   {
-    name: "Interfaces", column: "right", y: 17.8, height: 5.8, side: "right", first: 4,
+    name: "Interfaces", column: "right", y: 16.9, height: 6.7, side: "right", first: 4,
     pins: [["UART", "uart"], ["SPI", "spi"], ["I2C", "i2c"], ["Ethernet", "ethernet"]],
   },
   {

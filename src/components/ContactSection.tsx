@@ -8,7 +8,7 @@ import PageHeader from "@/components/PageHeader";
 import ContactLink from "@/components/ContactLink";
 import { smooth } from "@/lib/motion";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
-import { WHATSAPP_DISPLAY, WHATSAPP_URL } from "@/data/contact";
+import { EMAIL, WHATSAPP_DISPLAY, WHATSAPP_NUMBER, WHATSAPP_URL } from "@/data/contact";
 
 // Validation schema
 const contactSchema = z.object({
@@ -30,6 +30,7 @@ const ContactSection = () => {
   const [honeypot, setHoneypot] = useState(""); // Anti-bot honeypot field
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isDown, setIsDown] = useState(false); // The mail service did not take the message
   const [errors, setErrors] = useState<Partial<Record<keyof ContactFormData, string>>>({});
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -63,8 +64,7 @@ const ContactSection = () => {
     try {
       const supabase = await getSupabaseClient();
       if (!supabase) {
-        toast.error("Contact form is temporarily unavailable. Please try again later.");
-        return;
+        throw new Error("Contact form is not configured");
       }
 
       const { data, error } = await supabase.functions.invoke("send-contact-email", {
@@ -75,6 +75,7 @@ const ContactSection = () => {
         throw error;
       }
 
+      setIsDown(false);
       setIsSuccess(true);
       setFormData({ name: "", email: "", subject: "", message: "" });
       toast.success("Message sent successfully! I'll get back to you soon.");
@@ -83,7 +84,8 @@ const ContactSection = () => {
       setTimeout(() => setIsSuccess(false), 5000);
     } catch (error) {
       console.error("Error sending message:", error);
-      toast.error("Failed to send message. Please try again later.");
+      setIsDown(true);
+      toast.error("The form couldn't send your message. It's still here: send it by email or WhatsApp instead.");
     } finally {
       setIsSubmitting(false);
     }
@@ -333,6 +335,31 @@ const ContactSection = () => {
                       </>
                     )}
                   </button>
+                  {isDown && (
+                    <div role="alert" className="p-4 rounded-lg border border-primary/30 bg-primary/5">
+                      <p className="text-sm text-foreground mb-3">
+                        The form is down right now, but your message isn't lost. Send it as it is with one tap:
+                      </p>
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        <a
+                          href={`mailto:${EMAIL}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(`${formData.message}\n\n${formData.name}`)}`}
+                          className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+                        >
+                          <Mail className="w-5 h-5" />
+                          Send by email
+                        </a>
+                        <a
+                          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`${formData.subject}\n\n${formData.message}\n\n${formData.name}`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+                        >
+                          <WhatsAppIcon className="w-5 h-5" />
+                          Send on WhatsApp
+                        </a>
+                      </div>
+                    </div>
+                  )}
                 </form>
               )}
             </motion.div>

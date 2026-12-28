@@ -1,5 +1,8 @@
 /** Contact details shared by the hero, contact page and footer. */
 
+/** Where the contact form's messages end up. */
+export const EMAIL = "shehawey9@gmail.com";
+
 /** International format, digits only — the shape wa.me expects. */
 export const WHATSAPP_NUMBER = "201501899476";
 

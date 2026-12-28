@@ -56,7 +56,7 @@ const SkillsSection = () => {
               Technical <span className="text-gradient">Expertise</span>
             </>
           }
-          subtitle="From schematic capture and board layout to firmware, hardware integration, debugging and testing"
+          subtitle="From schematic and board layout to firmware, integration and testing"
         />
 
         {/* All the skills on one chip. Below xl its pins would be too small to read

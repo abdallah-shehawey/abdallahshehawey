@@ -22,6 +22,13 @@ interface FeaturedProjectProps {
 
 const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
   const isTeaser = variant === "teaser";
+  const tags = (
+    <div className="flex flex-wrap gap-1.5">
+      {featuredProject.tags.map((tag) => (
+        <TechTag key={tag} label={tag} />
+      ))}
+    </div>
+  );
 
   return (
     <motion.article
@@ -37,7 +44,7 @@ const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
         <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-accent/10 blur-3xl" />
       </div>
 
-      <div className="relative p-6 md:p-10">
+      <div className={`relative p-6 ${isTeaser ? "md:p-10" : "md:p-8"}`}>
         {/* Badges */}
         <div className="flex flex-wrap items-center gap-3 mb-5">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/30 text-accent text-sm font-mono">
@@ -53,19 +60,19 @@ const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
           </span>
         </div>
 
-        <div className={`grid gap-8 lg:gap-14 ${isTeaser ? "lg:grid-cols-[1.2fr_1fr]" : "lg:grid-cols-[1fr_1.15fr]"}`}>
+        <div className={`grid gap-8 ${isTeaser ? "lg:gap-14 lg:grid-cols-[1.2fr_1fr]" : "lg:gap-10 lg:grid-cols-[1fr_1.15fr]"}`}>
           {/* Overview */}
           <div>
             <h3 className="text-2xl md:text-3xl font-bold font-mono mb-2">
               <span className="text-gradient">{featuredProject.title}</span>
             </h3>
             <p className="text-primary font-mono text-sm mb-1">{featuredProject.role}</p>
-            <p className="text-muted-foreground text-sm mb-5">{featuredProject.institution}</p>
+            <p className="text-muted-foreground text-sm mb-4">{featuredProject.institution}</p>
 
-            <p className="text-muted-foreground mb-6">{featuredProject.description}</p>
+            <p className={`text-muted-foreground ${isTeaser ? "mb-6" : "mb-4"}`}>{featuredProject.description}</p>
 
             {/* Quick stats */}
-            <div className="flex flex-wrap gap-3 mb-6">
+            <div className={`flex flex-wrap gap-3 ${isTeaser ? "mb-6" : "mb-4"}`}>
               {featuredProject.stats.map((stat) => (
                 <div
                   key={stat.label}
@@ -78,7 +85,7 @@ const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
             </div>
 
             {!isTeaser && (
-              <ul className="space-y-2 mb-6">
+              <ul className="space-y-1.5 mb-5">
                 {featuredProject.highlights.map((highlight, i) => (
                   <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
                     <span className="text-accent mt-0.5">▸</span>
@@ -88,11 +95,7 @@ const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
               </ul>
             )}
 
-            <div className="flex flex-wrap gap-1.5 mb-8">
-              {featuredProject.tags.map((tag) => (
-                <TechTag key={tag} label={tag} />
-              ))}
-            </div>
+            {isTeaser && <div className="mb-8">{tags}</div>}
 
             <div className="flex flex-wrap gap-4">
               <a
@@ -156,8 +159,9 @@ const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
                 alt="Animated simulation: a car stops for a hidden crossing car heard over ESP-NOW, for a red light sent over MQTT, and for a pedestrian seen by the camera, while the STM32 safety core shows each check"
                 width={900}
                 height={496}
-                wideFrom={1800}
+                wideFrom={1536}
               />
+              <div className="mt-5">{tags}</div>
             </div>
           )}
         </div>
