@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Activity, ArrowLeftRight, AudioWaveform, Binary, Cable, Terminal, Timer, Waypoints, Zap } from "lucide-react";
+import { pinGroups } from "@/data/pinout";
 
 /** File stem in public/logos (the set drawn for my GitHub profile), or a lucide
     icon for concepts that have no logo of their own. */
@@ -8,6 +9,8 @@ export type TechIcon = string | LucideIcon;
 /** Icon for a skill or project tag, keyed by the exact label shown. Labels that
     are not here simply render without an icon. */
 export const techIcons: Record<string, TechIcon> = {
+  // Everything on the chip of the Skills page
+  ...Object.fromEntries(pinGroups.flatMap((group) => group.pins)),
   // Languages
   C: "c",
   "Embedded C": "embedded-c",

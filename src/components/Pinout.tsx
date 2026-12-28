@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { memo, useState, type CSSProperties, type ReactNode } from "react";
 import TechIcon from "@/components/TechIcon";
 import TerminalFrame from "@/components/TerminalFrame";
 import { pinGroups, systemPins, type PinGroup, type Side } from "@/data/pinout";
@@ -155,7 +155,7 @@ const BLOCKS: [string, number, number, number, number, ("array" | "logic")?][] =
 
 /* An LQFP72 with its lid ground off: moulded body with printed pin numbers and
    tinned gull-wing leads, then the cavity, lead frame, bond wires and die. */
-const Chip = () => {
+const Chip = memo(() => {
   const { x, y, size } = CHIP;
   const dieX = x + DIE;
   const dieY = y + DIE;
@@ -274,9 +274,23 @@ const Chip = () => {
       <rect x={x + CAVITY} y={y + CAVITY} width={cavity} height={cavity} rx="0.7" fill="url(#chip-glass)" />
     </>
   );
-};
+});
 
-const Label = ({ side, i, shade, children }: { side: Side; i: number; shade: string; children: ReactNode }) => {
+/** Lights up pins, by `side + index`; none on an empty list. */
+type Light = (pins: string[]) => void;
+
+interface LabelProps {
+  side: Side;
+  i: number;
+  shade: string;
+  lit: string[];
+  light: Light;
+  children: ReactNode;
+}
+
+const Label = ({ side, i, shade, lit, light, children }: LabelProps) => {
+  const key = `${side}${i}`;
+  const on = lit.includes(key);
   const along = labelAt(side, i);
   const depth = labelDepth(side, i);
   const place: CSSProperties = isFlat(side)
@@ -284,12 +298,15 @@ const Label = ({ side, i, shade, children }: { side: Side; i: number; shade: str
     : { left: `${along}em`, [side]: `${depth - LABEL / 2}em`, transform: "translateX(-50%)" };
   return (
     <li
-      className={`absolute flex items-center gap-[0.4em] rounded-[0.45em] border px-[0.5em] leading-none whitespace-nowrap text-foreground ${side === "left" ? "flex-row-reverse" : ""}`}
+      onPointerEnter={() => light([key])}
+      onPointerLeave={() => light([])}
+      className={`absolute flex items-center gap-[0.4em] rounded-[0.45em] border px-[0.5em] leading-none whitespace-nowrap text-foreground transition-[opacity,background-color,border-color,box-shadow] duration-200 ${lit.length > 0 && !on ? "opacity-45" : ""} ${side === "left" ? "flex-row-reverse" : ""}`}
       style={{
         ...place,
         height: `${LABEL}em`,
-        borderColor: `color-mix(in srgb, ${shade} 55%, transparent)`,
-        background: `color-mix(in srgb, ${shade} 10%, hsl(var(--card)))`,
+        borderColor: `color-mix(in srgb, ${shade} ${on ? 100 : 55}%, transparent)`,
+        background: `color-mix(in srgb, ${shade} ${on ? 28 : 10}%, hsl(var(--card)))`,
+        boxShadow: on ? `0 0 1em color-mix(in srgb, ${shade} 45%, transparent)` : undefined,
       }}
     >
       <span className="text-[0.7em] text-muted-foreground tabular-nums">{pinNumber(side, i)}</span>
@@ -299,7 +316,7 @@ const Label = ({ side, i, shade, children }: { side: Side; i: number; shade: str
 };
 
 /** A group's labels, and its name on a line along the edge of the figure. */
-const Group = ({ group: { name, side, first, pins }, shade }: { group: PinGroup; shade: string }) => {
+const Group = ({ group: { name, side, first, pins }, shade, lit, light }: { group: PinGroup; shade: string; lit: string[]; light: Light }) => {
   const flat = isFlat(side);
   const reach = flat ? 0.7 : 2.7;
   const start = labelAt(side, first) - reach;
@@ -307,6 +324,8 @@ const Group = ({ group: { name, side, first, pins }, shade }: { group: PinGroup;
   return (
     <section>
       <h2
+        onPointerEnter={() => light(pins.map((_, k) => `${side}${first + k}`))}
+        onPointerLeave={() => light([])}
         className={`absolute flex items-center justify-center leading-none whitespace-nowrap ${flat ? "[writing-mode:vertical-rl]" : ""} ${side === "left" ? "rotate-180" : ""}`}
         style={{
           color: shade,
@@ -322,7 +341,7 @@ const Group = ({ group: { name, side, first, pins }, shade }: { group: PinGroup;
       </h2>
       <ul>
         {pins.map(([label, icon], k) => (
-          <Label key={label} side={side} i={first + k} shade={shade}>
+          <Label key={label} side={side} i={first + k} shade={shade} lit={lit} light={light}>
             <TechIcon icon={icon} className="w-[1.1em] h-[1.1em]" />
             {label}
           </Label>
@@ -332,49 +351,64 @@ const Group = ({ group: { name, side, first, pins }, shade }: { group: PinGroup;
   );
 };
 
-/** My skills on the pins of a microcontroller, as wide as the page. */
-const Pinout = () => (
-  <TerminalFrame command="./pinout --package lqfp72">
-    <div className="p-4">
-      <div className="[container-type:inline-size]">
-        <div className="relative w-[120em] h-[47em] text-[calc(100cqw/120)]">
-          <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 w-full h-full" fill="none" aria-hidden="true">
-            {leads.map(({ side, i, route, shade }) => (
-              <path key={`${side}${i}`} d={route} stroke={shade} strokeWidth="0.11" opacity="0.6" />
+/** My skills on the pins of a microcontroller, as wide as the page. Pointing at
+    a skill, or at a group's name, lights its way from the label to the die. */
+const Pinout = () => {
+  const [lit, setLit] = useState<string[]>([]);
+  return (
+    <TerminalFrame command="./pinout --package lqfp72">
+      <div className="p-4">
+        <div className="[container-type:inline-size]">
+          <div className="relative w-[120em] h-[47em] text-[calc(100cqw/120)]">
+            <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 w-full h-full" fill="none" aria-hidden="true">
+              {leads.map(({ side, i, route, shade }) => (
+                <path key={`${side}${i}`} d={route} stroke={shade} strokeWidth="0.11" opacity={lit.length > 0 ? 0.25 : 0.6} />
+              ))}
+              {leads.map(
+                ({ side, i, route, shade }, n) =>
+                  shade !== SYSTEM &&
+                  n % 3 === 1 && (
+                    <path
+                      key={`${side}${i}`}
+                      d={route}
+                      pathLength={100}
+                      className="animate-signal"
+                      stroke={shade}
+                      strokeWidth="0.22"
+                      strokeLinecap="round"
+                      style={{ animationDuration: "3.6s", animationDelay: `${-((n * 1.3) % 3.6)}s`, animationDirection: n % 2 ? "reverse" : "normal" }}
+                    />
+                  ),
+              )}
+              <Chip />
+              {leads.map(
+                ({ side, i, route, shade }, n) =>
+                  lit.includes(`${side}${i}`) && (
+                    <g key={`${side}${i}`} strokeLinecap="round" strokeLinejoin="round">
+                      <path d={route} stroke={shade} strokeWidth="0.7" opacity="0.22" />
+                      <path d={route} stroke={shade} strokeWidth="0.24" />
+                      <path d={frame[n].finger} fill={shade} />
+                      <path d={frame[n].wire} stroke="#fff" strokeWidth="0.16" />
+                    </g>
+                  ),
+              )}
+            </svg>
+            {pinGroups.map((group, g) => (
+              <Group key={group.name} group={group} shade={shadeOf(g)} lit={lit} light={setLit} />
             ))}
-            {leads.map(
-              ({ side, i, route, shade }, n) =>
-                shade !== SYSTEM &&
-                n % 3 === 1 && (
-                  <path
-                    key={`${side}${i}`}
-                    d={route}
-                    pathLength={100}
-                    className="animate-signal"
-                    stroke={shade}
-                    strokeWidth="0.22"
-                    strokeLinecap="round"
-                    style={{ animationDuration: "3.6s", animationDelay: `${-((n * 1.3) % 3.6)}s`, animationDirection: n % 2 ? "reverse" : "normal" }}
-                  />
-                ),
-            )}
-            <Chip />
-          </svg>
-          {pinGroups.map((group, g) => (
-            <Group key={group.name} group={group} shade={shadeOf(g)} />
-          ))}
-          <ul aria-label="System pins">
-            {systemPins.map(({ side, index, label, role }) => (
-              <Label key={label} side={side} i={index} shade={SYSTEM}>
-                <span className="text-muted-foreground">{label}</span>
-                {role && <span className="text-[0.85em] text-muted-foreground/80">{role}</span>}
-              </Label>
-            ))}
-          </ul>
+            <ul aria-label="System pins">
+              {systemPins.map(({ side, index, label, role }) => (
+                <Label key={label} side={side} i={index} shade={SYSTEM} lit={lit} light={setLit}>
+                  <span className="text-muted-foreground">{label}</span>
+                  {role && <span className="text-[0.85em] text-muted-foreground/80">{role}</span>}
+                </Label>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
-    </div>
-  </TerminalFrame>
-);
+    </TerminalFrame>
+  );
+};
 
 export default Pinout;
