@@ -128,15 +128,15 @@ const ContactSection = () => {
             figure={<ContactLink name={visitor} />}
             compact
           >
-            <ul className="hidden xl:grid gap-2.5">
+            <ul className="hidden lg:grid gap-1 xl:gap-2.5">
               {topics.map(({ icon: Icon, title, detail }) => (
                 <li key={title} className="flex items-center gap-3">
-                  <span className="p-2 rounded-lg bg-primary/10">
-                    <Icon className="w-5 h-5 text-primary" />
+                  <span className="xl:p-2 rounded-lg xl:bg-primary/10">
+                    <Icon className="w-4 h-4 xl:w-5 xl:h-5 text-primary" />
                   </span>
                   <span className="leading-tight">
                     <span className="block text-foreground">{title}</span>
-                    <span className="block text-sm text-muted-foreground">{detail}</span>
+                    <span className="hidden xl:block text-sm text-muted-foreground">{detail}</span>
                   </span>
                 </li>
               ))}
