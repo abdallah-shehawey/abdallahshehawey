@@ -98,12 +98,6 @@ const HeroSection = () => {
                 width="960"
                 height="1200"
               />
-              <figcaption className="absolute inset-x-0 bottom-0 px-5 pb-4 pt-14 text-sm bg-gradient-to-t from-background via-background/80 to-transparent">
-                With my graduation project,{" "}
-                <Link to="/projects" className="text-primary underline-offset-4 hover:underline">
-                  V2X Collision Avoidance
-                </Link>
-              </figcaption>
             </figure>
           </div>
         </div>
