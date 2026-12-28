@@ -134,7 +134,7 @@ const HeroSection = () => {
               <div className="animate-float absolute inset-8 rounded-2xl border-2 border-primary/50 bg-card/80 backdrop-blur-sm glow-primary will-change-transform">
                 <div className="absolute inset-4 rounded-xl border border-primary/30 flex flex-col items-center justify-center overflow-hidden">
                   <img
-                    src="/STM.webp"
+                    src="/abdallah-shehawey.webp"
                     alt="Abdallah Shehawey"
                     className="w-full h-full object-cover rounded-lg"
                     loading="eager"
