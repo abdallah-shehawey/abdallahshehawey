@@ -132,11 +132,6 @@
       0 0 20px hsl(var(--primary) / 0.1);
   }
 
-  /* A message crossing its lane from edge to edge (the lane is a size container). */
-  .animate-packet {
-    animation: packet 12s linear infinite;
-  }
-
   /* A signal running along a trace (its path carries pathLength={100}). */
   .animate-signal {
     stroke-dasharray: 7 93;
@@ -158,15 +153,6 @@
 
 /* Keyframes animate transform/opacity only, so they run on the GPU compositor
    and never touch layout — this is what keeps everything smooth. */
-@keyframes packet {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100cqw);
-  }
-}
-
 @keyframes signal {
   from {
     stroke-dashoffset: 7;
@@ -238,8 +224,7 @@
   }
 
   /* A moving signal says nothing when it cannot move. */
-  .animate-signal,
-  .animate-packet {
+  .animate-signal {
     display: none;
   }
 }

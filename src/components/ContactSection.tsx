@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Github, Linkedin, Send, Loader2, CheckCircle } from "lucide-react";
+import { CircuitBoard, Cpu, Layers, Mail, Phone, MapPin, Github, Linkedin, Send, Loader2, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import PageHeader from "@/components/PageHeader";
@@ -17,6 +17,25 @@ const contactSchema = z.object({
   message: z.string().trim().min(1, "Message is required").max(5000, "Message must be less than 5000 characters"),
 });
 
+/** What to write to me about. */
+const topics = [
+  { icon: Cpu, title: "Firmware", detail: "C and bare-metal drivers for STM32, AVR and PIC" },
+  { icon: CircuitBoard, title: "PCB Design", detail: "KiCad boards, from schematic to Gerber files" },
+  { icon: Layers, title: "Automotive & Linux", detail: "RTOS, CAN, V2X, Yocto and Buildroot" },
+];
+
+const details = [
+  { icon: Mail, label: "Email", value: EMAIL, href: `mailto:${EMAIL}` },
+  { icon: Phone, label: "Phone", value: WHATSAPP_DISPLAY, href: `tel:+${WHATSAPP_NUMBER}` },
+  { icon: MapPin, label: "Location", value: "El Obour, Qalyubia, Egypt" },
+];
+
+const profiles = [
+  { icon: Github, label: "GitHub", href: "https://github.com/abdallah-shehawey" },
+  { icon: Linkedin, label: "LinkedIn", href: "https://linkedin.com/in/abdallah-shehawey" },
+  { icon: WhatsAppIcon, label: "WhatsApp", href: WHATSAPP_URL },
+];
+
 type ContactFormData = z.infer<typeof contactSchema>;
 
 const ContactSection = () => {
@@ -26,6 +45,7 @@ const ContactSection = () => {
     subject: "",
     message: "",
   });
+  const [visitor, setVisitor] = useState(""); // Their name, once they are done typing it
   const [honeypot, setHoneypot] = useState(""); // Anti-bot honeypot field
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -94,144 +114,106 @@ const ContactSection = () => {
   };
 
   return (
-    <section className="pt-12 pb-24 relative" id="contact">
+    <section className="pt-8 pb-12 relative" id="contact">
       <div className="page-container">
-        <PageHeader
-          tag="contact"
-          title={
-            <>
-              Get In <span className="text-gradient">Touch</span>
-            </>
-          }
-          subtitle="Feel free to reach out for collaborations, opportunities, or just a friendly chat about embedded systems!"
-        />
+        <div className="max-w-7xl mx-auto">
+          <PageHeader
+            tag="contact"
+            title={
+              <>
+                Get In <span className="text-gradient">Touch</span>
+              </>
+            }
+            subtitle="Got a project, an opportunity, or just want to talk embedded? Send me a message."
+            figure={<ContactLink name={visitor} />}
+            compact
+          >
+            <ul className="hidden xl:grid gap-2.5">
+              {topics.map(({ icon: Icon, title, detail }) => (
+                <li key={title} className="flex items-center gap-3">
+                  <span className="p-2 rounded-lg bg-primary/10">
+                    <Icon className="w-5 h-5 text-primary" />
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block text-foreground">{title}</span>
+                    <span className="block text-sm text-muted-foreground">{detail}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </PageHeader>
 
-        <ContactLink className="mb-14" />
-
-        <div>
-          <div className="grid lg:grid-cols-[1fr_1.25fr] gap-6 lg:gap-8">
+          <div className="grid lg:grid-cols-[1fr_1.55fr] gap-5">
             {/* Contact Info */}
             <motion.div
-              className="space-y-6"
+              className="flex flex-col p-5 rounded-xl border-glow bg-card/50 backdrop-blur-sm"
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={smooth()}
             >
-              <div className="p-6 rounded-xl border-glow bg-card/50 backdrop-blur-sm">
-                <h3 className="text-xl font-semibold font-mono mb-6">Contact Information</h3>
-                
-                <div className="space-y-4">
+              <h2 className="text-lg font-semibold font-mono mb-3">Contact Details</h2>
+              <ul className="flex-1 flex flex-col gap-3">
+                {details.map(({ icon: Icon, label, value, href }) => {
+                  const row = (
+                    <>
+                      <span className="p-2.5 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                        <Icon className="w-5 h-5 text-primary" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs text-muted-foreground">{label}</span>
+                        <span className="block text-foreground">{value}</span>
+                      </span>
+                    </>
+                  );
+                  const layout = "h-full flex items-center gap-4 px-4 py-3 rounded-lg border border-border bg-secondary/40";
+                  return (
+                    <li key={label} className="flex-1">
+                      {href ? (
+                        <a href={href} className={`${layout} hover:border-primary/40 hover:bg-secondary/70 transition-colors group`}>{row}</a>
+                      ) : (
+                        <div className={layout}>{row}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="grid grid-cols-3 gap-3 mt-3">
+                {profiles.map(({ icon: Icon, label, href }) => (
                   <a
-                    href="mailto:shehawey9@gmail.com"
-                    className="flex items-center gap-4 p-3 rounded-lg hover:bg-secondary/50 transition-colors group"
-                  >
-                    <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                      <Mail className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Email</p>
-                      <p className="text-foreground">shehawey9@gmail.com</p>
-                    </div>
-                  </a>
-
-                  <a
-                    href="tel:+201501899476"
-                    className="flex items-center gap-4 p-3 rounded-lg hover:bg-secondary/50 transition-colors group"
-                  >
-                    <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                      <Phone className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Phone</p>
-                      <p className="text-foreground">+20 150 189 9476</p>
-                    </div>
-                  </a>
-
-                  <a
-                    href={WHATSAPP_URL}
+                    key={label}
+                    href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-4 p-3 rounded-lg hover:bg-secondary/50 transition-colors group"
+                    className="flex items-center justify-center gap-1.5 px-1 py-2.5 rounded-lg border border-primary/30 text-sm hover:bg-primary/10 hover:-translate-y-0.5 transition-[transform,background-color] duration-200"
                   >
-                    <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                      <WhatsAppIcon className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">WhatsApp</p>
-                      <p className="text-foreground">{WHATSAPP_DISPLAY}</p>
-                    </div>
+                    <Icon className="w-4 h-4 text-primary shrink-0" />
+                    {label}
                   </a>
-
-                  <div className="flex items-center gap-4 p-3 rounded-lg">
-                    <div className="p-2 rounded-lg bg-primary/10">
-                      <MapPin className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Location</p>
-                      <p className="text-foreground">El Obour, Qalyubia, Egypt</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Social Links */}
-              <div className="p-6 rounded-xl border-glow bg-card/50 backdrop-blur-sm">
-                <h3 className="text-xl font-semibold font-mono mb-6">Connect With Me</h3>
-                
-                <div className="flex gap-4">
-                  <a
-                    href="https://github.com/abdallah-shehawey"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 flex items-center justify-center gap-3 p-4 rounded-xl border border-primary/30 hover:bg-primary/10 hover:-translate-y-0.5 transition-[transform,background-color,border-color] duration-200 group"
-                  >
-                    <Github className="w-6 h-6 text-primary group-hover:scale-110 transition-transform" />
-                    <span className="font-mono">GitHub</span>
-                  </a>
-                  <a
-                    href="https://linkedin.com/in/abdallah-shehawey"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 flex items-center justify-center gap-3 p-4 rounded-xl border border-primary/30 hover:bg-primary/10 hover:-translate-y-0.5 transition-[transform,background-color,border-color] duration-200 group"
-                  >
-                    <Linkedin className="w-6 h-6 text-primary group-hover:scale-110 transition-transform" />
-                    <span className="font-mono">LinkedIn</span>
-                  </a>
-                </div>
-
-                <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 flex items-center justify-center gap-3 p-4 rounded-xl bg-primary text-primary-foreground font-semibold hover:glow-primary hover:-translate-y-0.5 active:translate-y-0 transition-[transform,background-color,box-shadow] duration-200 group"
-                >
-                  <WhatsAppIcon className="w-6 h-6 group-hover:scale-110 transition-transform" />
-                  <span className="font-mono">Chat on WhatsApp</span>
-                </a>
+                ))}
               </div>
             </motion.div>
 
             {/* Contact Form */}
             <motion.div
-              className="p-6 rounded-xl border-glow bg-card/50 backdrop-blur-sm"
+              className="p-5 rounded-xl border-glow bg-card/50 backdrop-blur-sm"
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={smooth(0.1)}
             >
-              <h3 className="text-xl font-semibold font-mono mb-6">Send a Message</h3>
-              
+              <h2 className="text-lg font-semibold font-mono mb-3">Send a Message</h2>
+
               {isSuccess ? (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <CheckCircle className="w-16 h-16 text-primary mb-4" />
-                  <h4 className="text-xl font-semibold mb-2">Message Sent!</h4>
+                <div className="flex flex-col items-center justify-center py-8 text-center">
+                  <CheckCircle className="w-12 h-12 text-primary mb-3" />
+                  <h3 className="text-lg font-semibold mb-2">Message Sent!</h3>
                   <p className="text-muted-foreground">
                     Thank you for reaching out. I'll get back to you as soon as possible.
                   </p>
                 </div>
               ) : (
-                <form className="space-y-4" onSubmit={handleSubmit}>
+                <form className="space-y-3" onSubmit={handleSubmit}>
                   {/* Honeypot field - hidden from real users, bots will fill it */}
                   <div className="absolute opacity-0 pointer-events-none" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }}>
                     <label htmlFor="website">Website</label>
@@ -245,46 +227,49 @@ const ContactSection = () => {
                       autoComplete="off"
                     />
                   </div>
-                  <div>
-                    <label htmlFor="contact-name" className="block text-sm text-muted-foreground mb-2">Name</label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      name="name"
-                      autoComplete="name"
-                      aria-invalid={errors.name ? true : undefined}
-                      value={formData.name}
-                      onChange={handleChange}
-                      className={`w-full px-4 py-3 rounded-lg bg-secondary border ${
-                        errors.name ? "border-destructive" : "border-border"
-                      } focus:border-primary focus:outline-none transition-colors`}
-                      placeholder="Your name"
-                    />
-                    {errors.name && (
-                      <p className="text-destructive text-sm mt-1">{errors.name}</p>
-                    )}
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="contact-name" className="block text-xs text-muted-foreground mb-1">Name</label>
+                      <input
+                        id="contact-name"
+                        type="text"
+                        name="name"
+                        autoComplete="name"
+                        aria-invalid={errors.name ? true : undefined}
+                        value={formData.name}
+                        onChange={handleChange}
+                        onBlur={(e) => setVisitor(e.target.value)}
+                        className={`w-full px-3 py-2 rounded-lg bg-secondary border ${
+                          errors.name ? "border-destructive" : "border-border"
+                        } focus:border-primary focus:outline-none transition-colors`}
+                        placeholder="Your name"
+                      />
+                      {errors.name && (
+                        <p className="text-destructive text-sm mt-1">{errors.name}</p>
+                      )}
+                    </div>
+                    <div>
+                      <label htmlFor="contact-email" className="block text-xs text-muted-foreground mb-1">Email</label>
+                      <input
+                        id="contact-email"
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        aria-invalid={errors.email ? true : undefined}
+                        value={formData.email}
+                        onChange={handleChange}
+                        className={`w-full px-3 py-2 rounded-lg bg-secondary border ${
+                          errors.email ? "border-destructive" : "border-border"
+                        } focus:border-primary focus:outline-none transition-colors`}
+                        placeholder="your@email.com"
+                      />
+                      {errors.email && (
+                        <p className="text-destructive text-sm mt-1">{errors.email}</p>
+                      )}
+                    </div>
                   </div>
                   <div>
-                    <label htmlFor="contact-email" className="block text-sm text-muted-foreground mb-2">Email</label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      name="email"
-                      autoComplete="email"
-                      aria-invalid={errors.email ? true : undefined}
-                      value={formData.email}
-                      onChange={handleChange}
-                      className={`w-full px-4 py-3 rounded-lg bg-secondary border ${
-                        errors.email ? "border-destructive" : "border-border"
-                      } focus:border-primary focus:outline-none transition-colors`}
-                      placeholder="your@email.com"
-                    />
-                    {errors.email && (
-                      <p className="text-destructive text-sm mt-1">{errors.email}</p>
-                    )}
-                  </div>
-                  <div>
-                    <label htmlFor="contact-subject" className="block text-sm text-muted-foreground mb-2">Subject</label>
+                    <label htmlFor="contact-subject" className="block text-xs text-muted-foreground mb-1">Subject</label>
                     <input
                       id="contact-subject"
                       type="text"
@@ -293,7 +278,7 @@ const ContactSection = () => {
                       aria-invalid={errors.subject ? true : undefined}
                       value={formData.subject}
                       onChange={handleChange}
-                      className={`w-full px-4 py-3 rounded-lg bg-secondary border ${
+                      className={`w-full px-3 py-2 rounded-lg bg-secondary border ${
                         errors.subject ? "border-destructive" : "border-border"
                       } focus:border-primary focus:outline-none transition-colors`}
                       placeholder="Subject"
@@ -303,15 +288,15 @@ const ContactSection = () => {
                     )}
                   </div>
                   <div>
-                    <label htmlFor="contact-message" className="block text-sm text-muted-foreground mb-2">Message</label>
+                    <label htmlFor="contact-message" className="block text-xs text-muted-foreground mb-1">Message</label>
                     <textarea
                       id="contact-message"
                       name="message"
                       aria-invalid={errors.message ? true : undefined}
-                      rows={4}
+                      rows={3}
                       value={formData.message}
                       onChange={handleChange}
-                      className={`w-full px-4 py-3 rounded-lg bg-secondary border ${
+                      className={`w-full px-3 py-2 rounded-lg bg-secondary border ${
                         errors.message ? "border-destructive" : "border-border"
                       } focus:border-primary focus:outline-none transition-colors resize-none`}
                       placeholder="Your message..."
@@ -323,16 +308,16 @@ const ContactSection = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-semibold hover:glow-primary hover:-translate-y-0.5 active:translate-y-0 transition-[transform,background-color,box-shadow,opacity] duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:glow-primary hover:-translate-y-0.5 active:translate-y-0 transition-[transform,background-color,box-shadow,opacity] duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? (
                       <>
-                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <Loader2 className="w-4 h-4 animate-spin" />
                         Sending...
                       </>
                     ) : (
                       <>
-                        <Send className="w-5 h-5" />
+                        <Send className="w-4 h-4" />
                         Send Message
                       </>
                     )}
