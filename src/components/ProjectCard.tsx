@@ -37,7 +37,7 @@ const ProjectCard = forwardRef<HTMLElement, { project: Project }>(({ project }, 
         className="-mx-5 -mt-5 mb-5 aspect-[8/5] rounded-t-[calc(0.75rem-1px)] border-b border-border"
       />
 
-      <div className="relative flex items-start gap-3 mb-3 pr-8">
+      <div className={`relative flex items-start gap-3 mb-3 ${project.github && !project.variants ? "pr-12" : ""}`}>
         <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors shrink-0">
           <TechIcon icon={project.icon} className="w-6 h-6" />
         </div>
