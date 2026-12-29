@@ -1,16 +1,16 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import PageTransition from "@/components/PageTransition";
 import HeroSection from "@/components/HeroSection";
 import FeaturedProject from "@/components/FeaturedProject";
 import ProjectCard from "@/components/ProjectCard";
 import { RadioWaves, UartTrace } from "@/components/CircuitArt";
 import TechIcon from "@/components/TechIcon";
+import Toolbox from "@/components/Toolbox";
 import BlogCta from "@/components/BlogCta";
 import { smooth } from "@/lib/motion";
 import { projects } from "@/data/projects";
-import { techIcons, toolbox } from "@/data/tech";
 
 const currently = [
   {
@@ -28,6 +28,16 @@ const currently = [
     title: "Embedded Linux",
     detail: "Build systems, toolchains, Yocto, Buildroot, and kernel fundamentals",
   },
+  {
+    icon: "bash",
+    title: "Open-source Linux apps",
+    detail: "WhatsApp Desktop and a GTK4 client in C, shipped as rpm, deb and Arch from my own signed repository",
+  },
+  {
+    icon: BookOpen,
+    title: "shinux, my Linux blog",
+    detail: "Tutorials, deep dives and a community Q&A, built with Next.js and Supabase",
+  },
 ];
 
 /* The embedded section is ordered strongest first, so its top four lead here. */
@@ -38,30 +48,12 @@ const Home = () => {
     <PageTransition>
       <HeroSection />
 
-      {/* Toolbox: the technologies as nodes on a CAN bus. Every cell draws its own
-          piece of the two wires, so each row is a complete bus at any width. */}
-      <section className="py-12 border-b border-border" aria-label="Technologies I work with">
-        <ul className="page-container grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-12 gap-y-8">
-          {toolbox.map((name) => (
-            <li key={name} className="flex flex-col items-center text-center">
-              <span className="relative flex w-full justify-center pb-8" aria-hidden="true">
-                <span className="absolute inset-x-0 bottom-0 h-1.5 border-y border-primary/40" />
-                <span className="absolute bottom-0 h-8 w-px bg-primary/40" />
-                <span className="absolute -bottom-[3px] h-3 w-3 rounded-full border-2 border-primary bg-background" />
-                <span className="relative grid place-items-center w-16 h-16 rounded-xl border border-primary/30 bg-card">
-                  <TechIcon icon={techIcons[name]} className="w-8 h-8" />
-                </span>
-              </span>
-              <span className="mt-4 px-1 text-sm text-foreground/80">{name}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Toolbox />
 
       {/* About */}
       <section className="py-24">
         <div className="page-container">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -104,19 +96,21 @@ const Home = () => {
               </div>
             </motion.div>
 
+            {/* As tall as the text beside it: the cards share the height */}
             <motion.div
+              className="flex flex-col"
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={smooth(0.1)}
             >
               <p className="text-xs font-mono text-muted-foreground mb-4">// what I'm up to now</p>
-              <div className="space-y-4">
+              <div className="flex flex-1 flex-col gap-3">
                 {currently.map((item, index) => {
                   return (
                     <motion.div
                       key={item.title}
-                      className="flex items-start gap-4 p-5 rounded-xl border-glow bg-card/50 backdrop-blur-sm"
+                      className="flex flex-1 items-center gap-4 px-5 py-3.5 rounded-xl border-glow bg-card/50 backdrop-blur-sm"
                       initial={{ opacity: 0, y: 16 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
@@ -159,7 +153,7 @@ const Home = () => {
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
-          <FeaturedProject variant="teaser" />
+          <FeaturedProject />
 
           <div className="grid sm:grid-cols-2 min-[1400px]:grid-cols-4 gap-5 mt-5">
             {embeddedHighlights.map((project) => (

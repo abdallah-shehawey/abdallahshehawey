@@ -27,7 +27,7 @@ const HeroSection = () => {
   return (
     <section className="relative overflow-hidden border-b border-border lg:min-h-[calc(100dvh-4rem)] flex flex-col">
       <div className="relative flex-1 flex items-center page-container py-12 lg:py-14">
-        <div className="w-full grid lg:grid-cols-[1fr_auto] items-center gap-12 lg:gap-24">
+        <div className="w-full grid lg:grid-cols-[1fr_auto] items-center gap-12 lg:gap-32">
           {/* Text content */}
           <div className="animate-fade-up">
             <p className="inline-block mb-6 px-4 py-2 rounded-full border border-primary/30 text-primary text-sm font-mono bg-primary/5">
@@ -85,7 +85,7 @@ const HeroSection = () => {
 
           {/* Portrait */}
           <div
-            className="animate-fade-in relative w-full max-w-sm mx-auto lg:mx-0 lg:mr-[6vw] lg:max-w-none lg:w-[min(32rem,calc((100dvh-17rem)*0.8))] lg:min-w-[19rem]"
+            className="animate-fade-in relative w-full max-w-sm mx-auto lg:mx-0 lg:mr-[4vw] lg:max-w-none lg:w-[min(32rem,calc((100dvh-17rem)*0.8))] lg:min-w-[19rem]"
             style={{ animationDelay: "0.15s" }}
           >
             <PortraitTraces />

@@ -2,33 +2,44 @@
    their section and scroll with it; none of them is a page-wide background. All
    are decorative, so every one is hidden from assistive technology. */
 
-/** PCB traces leaving the portrait like pins leaving a chip: straight, one 45°
-    bend, straight, via. Drawn in a 720×500 box where the 4:5 portrait covers
-    x 160–560, so they always meet its edges whatever size it renders at. */
+/** PCB traces leaving the portrait like the pins of a chip: pad, straight, one 45°
+    bend, straight under the pin's name, via. Drawn in a 720×500 box where the 4:5
+    portrait covers x 160–560, so they always meet its edges at any size. */
 const PINS = [
   // pin y, bend (+down / −up), length after the edge: beside text, and with room
-  [70, -46, 84, 120],
-  [112, -46, 98, 220],
-  [154, -46, 76, 160],
-  [250, 0, 92, 250],
-  [346, 46, 76, 160],
-  [388, 46, 98, 220],
-  [430, 46, 84, 120],
+  { y: 70, bend: -30, short: 92, long: 130, left: "SWDIO", right: "TX" },
+  { y: 112, bend: -30, short: 100, long: 190, left: "SWCLK", right: "RX" },
+  { y: 154, bend: -30, short: 88, long: 150, left: "NRST", right: "ADC" },
+  { y: 250, bend: 0, short: 92, long: 190, left: "CAN_TX", right: "PWM" },
+  { y: 346, bend: 30, short: 88, long: 112, left: "MOSI", right: "SCL" },
+  { y: 388, bend: 30, short: 100, long: 130, left: "MISO", right: "SDA" },
+  { y: 430, bend: 30, short: 92, long: 116, left: "SCK", right: "EXTI" },
 ] as const;
 
-const PinTraces = ({ side, roomy, className = "" }: { side: 1 | -1; roomy: boolean; className?: string }) => (
+const PinTraces = ({ side, roomy, className }: { side: 1 | -1; roomy: boolean; className: string }) => (
   <g className={className}>
-    {PINS.map(([y, bend, short, long]) => {
+    {PINS.map(({ y, bend, short, long, left, right }) => {
       const edge = side > 0 ? 560 : 160;
       const end = edge + side * (roomy ? long : short);
       const endY = y + bend;
-      const d = `M${edge} ${y}h${side * 18}l${side * Math.abs(bend)} ${bend}H${end - side * 5}`;
+      const d = `M${edge} ${y}h${side * 14}l${side * Math.abs(bend)} ${bend}H${end - side * 5}`;
       return (
         <g key={y}>
-          <g opacity="0.4">
+          <g opacity="0.45">
             <path d={d} />
             <circle cx={end} cy={endY} r="5" />
           </g>
+          <rect x={side > 0 ? edge : edge - 8} y={y - 4} width="8" height="8" rx="1.5" fill="currentColor" stroke="none" />
+          <text
+            x={end - side * 10}
+            y={endY - 7}
+            textAnchor={side > 0 ? "end" : "start"}
+            fill="currentColor"
+            stroke="none"
+            className="font-code text-[11px] [@media(max-height:760px)]:text-[12.5px]"
+          >
+            {side > 0 ? right : left}
+          </text>
           <path
             d={d}
             pathLength={100}
@@ -46,15 +57,15 @@ const PinTraces = ({ side, roomy, className = "" }: { side: 1 | -1; roomy: boole
 export const PortraitTraces = () => (
   <svg
     viewBox="0 0 720 500"
-    className="hidden lg:block absolute top-0 left-1/2 -translate-x-1/2 h-full w-[180%] max-w-none overflow-visible pointer-events-none text-primary"
+    className="hidden lg:block absolute top-0 left-1/2 -translate-x-1/2 h-full w-[180%] max-w-none overflow-visible pointer-events-none"
     fill="none"
     stroke="currentColor"
     strokeWidth="1.5"
     aria-hidden="true"
   >
-    <PinTraces side={1} roomy={false} />
-    <PinTraces side={-1} roomy={false} className="min-[1700px]:hidden" />
-    <PinTraces side={-1} roomy className="hidden min-[1700px]:block" />
+    <PinTraces side={1} roomy={false} className="text-accent" />
+    <PinTraces side={-1} roomy={false} className="text-primary min-[1850px]:hidden" />
+    <PinTraces side={-1} roomy className="text-primary hidden min-[1850px]:block" />
   </svg>
 );
 

@@ -88,18 +88,8 @@ export const techIcons: Record<string, TechIcon> = {
   "Data Structures & Algorithms": Binary,
 };
 
-/** The bench, in the order the home page shows it. */
-export const toolbox = [
-  "STM32",
-  "ARM Cortex-M",
-  "AVR",
-  "PIC",
-  "ESP32",
-  "Raspberry Pi",
-  "FreeRTOS",
-  "AUTOSAR",
-  "CAN",
-  "KiCad",
-  "Embedded Linux",
-  "Yocto",
-];
+/** The bench on the home page: hardware above the bus, software below it. */
+export const toolbox = {
+  hardware: ["STM32", "ARM Cortex-M", "AVR", "PIC", "ESP32", "Raspberry Pi", "KiCad", "PCB Layout"],
+  software: ["Embedded C", "FreeRTOS", "AUTOSAR", "CAN", "LIN", "Embedded Linux", "Yocto", "Buildroot"],
+} as const;

@@ -202,7 +202,7 @@ describe("timeline helpers", () => {
   });
 });
 
-it("puts a drawing on every card of the projects page", async () => {
+it("puts a drawing on every card of the projects page, the graduation project's included", async () => {
   vi.stubGlobal(
     "IntersectionObserver",
     class {
@@ -221,6 +221,6 @@ it("puts a drawing on every card of the projects page", async () => {
     </MemoryRouter>,
   );
   await findAllByText("no vendor HAL", undefined, { timeout: 8000 });
-  await vi.waitFor(() => expect(container.querySelectorAll("svg.art-stage")).toHaveLength(projects.length), { timeout: 8000 });
+  await vi.waitFor(() => expect(container.querySelectorAll("svg.art-stage")).toHaveLength(projects.length + 1), { timeout: 8000 });
   vi.unstubAllGlobals();
 }, 20000);

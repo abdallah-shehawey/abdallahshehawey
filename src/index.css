@@ -138,6 +138,53 @@
     animation: signal 5s linear infinite;
   }
 
+  /* The bits on the home page's bus: a burst of three per half, on a strip twice as
+     long that moves on by exactly one half. */
+  .bus-bits {
+    position: absolute;
+    top: calc(50% - 0.17rem);
+    left: 0;
+    width: 200%;
+    height: 0.34rem;
+    background: linear-gradient(
+        90deg,
+        transparent 10%,
+        currentColor 10% 13%,
+        transparent 13% 14.5%,
+        currentColor 14.5% 17.5%,
+        transparent 17.5% 19%,
+        currentColor 19% 22%,
+        transparent 22%
+      )
+      0 0 / 50% 100%;
+    animation: bus 9s linear infinite;
+  }
+
+  .bus-bits-back {
+    background-position: 50% 0;
+    animation-direction: reverse;
+  }
+
+  /* A tile lights up, and its name with it, as its burst goes past. */
+  .bus-lit,
+  .bus-label {
+    opacity: var(--rest);
+    animation: bus-pass 9s linear var(--pass) infinite;
+  }
+
+  .bus-lit {
+    --rest: 0;
+    background: color-mix(in srgb, currentColor 22%, transparent);
+  }
+
+  .bus-label {
+    --rest: 0.72;
+  }
+
+  .bus[data-idle] * {
+    animation-play-state: paused;
+  }
+
   .animate-pulse-glow {
     animation: pulse-glow 2.4s ease-in-out infinite;
   }
@@ -194,6 +241,26 @@
   }
   to {
     stroke-dashoffset: -93;
+  }
+}
+
+@keyframes bus {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes bus-pass {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  9%,
+  96% {
+    opacity: var(--rest);
   }
 }
 
@@ -259,7 +326,8 @@
   }
 
   /* A moving signal says nothing when it cannot move. */
-  .animate-signal {
+  .animate-signal,
+  .bus-bits {
     display: none;
   }
 }
