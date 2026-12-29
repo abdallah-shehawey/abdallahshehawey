@@ -231,18 +231,20 @@ const Scene = () => (
         at={[[0, "SAFE"], ...worst.map(([from, level]): [number, string] => [from, ["SAFE", "WARNING", "CRITICAL"][level]])]}
       />
     </Tint>
-    <On at={[[0, 3.2]]}>
-      <Read x={12} y={211} size={11} c={C.dim} from={0} to={3.2} every={0.1}
-        of={(t) => (t > 2.8 ? "front clear" : `front ${lerp(ahead, t).toFixed(0)} cm · safe 60 · critical 40`)} />
-    </On>
-    <On at={[[3.2, 6.4]]}>
-      <Read x={12} y={211} size={11} c={C.dim} from={3.2} to={6.4} every={0.1}
-        of={(t) => (t > 4.4 && t < 6 ? `braking, rear ${lerp(behind, t).toFixed(0)} cm · critical 42` : `rear ${Math.min(130, lerp(behind, t)).toFixed(0)} cm`)} />
-    </On>
-    <On at={[[6.4, 9.6]]}>
-      <Read x={12} y={211} size={11} c={C.dim} from={6.4} to={9.6} every={0.1}
-        of={(t) => `rear right ${besideGap(t).toFixed(0)} cm · warn 60 · critical 40`} />
-    </On>
+    <g className="art-snap">
+      <On at={[[0, 3.2]]}>
+        <Read x={12} y={211} size={11} c={C.dim} from={0} to={3.2} every={0.1}
+          of={(t) => (t > 2.8 ? "front clear" : `front ${lerp(ahead, t).toFixed(0)} cm · safe 60 · critical 40`)} />
+      </On>
+      <On at={[[3.2, 6.4]]}>
+        <Read x={12} y={211} size={11} c={C.dim} from={3.2} to={6.4} every={0.1}
+          of={(t) => (t > 4.4 && t < 6 ? `braking, rear ${lerp(behind, t).toFixed(0)} cm · critical 42` : `rear ${Math.min(130, lerp(behind, t)).toFixed(0)} cm`)} />
+      </On>
+      <On at={[[6.4, 9.6]]}>
+        <Read x={12} y={211} size={11} c={C.dim} from={6.4} to={9.6} every={0.1}
+          of={(t) => `rear right ${besideGap(t).toFixed(0)} cm · warn 60 · critical 40`} />
+      </On>
+    </g>
     <Say
       x={12}
       y={211}

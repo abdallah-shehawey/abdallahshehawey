@@ -85,7 +85,7 @@ const HeroSection = () => {
 
           {/* Portrait */}
           <div
-            className="animate-fade-in relative w-full max-w-sm mx-auto lg:mx-0 lg:mr-[4vw] lg:max-w-none lg:w-[min(32rem,calc((100dvh-17rem)*0.8))] lg:min-w-[19rem]"
+            className="animate-fade-in relative w-full max-w-sm mx-auto lg:mx-0 lg:mr-[5vw] lg:max-w-none lg:w-[min(32rem,calc((100dvh-17rem)*0.8))] lg:min-w-[19rem]"
             style={{ animationDelay: "0.15s" }}
           >
             <PortraitTraces />

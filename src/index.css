@@ -222,13 +222,9 @@
     transition: opacity 0.15s linear;
   }
 
-  .art-tint {
-    transition: color 0.2s linear;
-  }
-
-  /* Bits and digits flip at once, or a fast one would still show the last value. */
-  .art-snap .art-on,
-  .art-snap .art-tint {
+  /* Bits, digits and lines of text flip at once, or a fast one would still show the
+     last value. A tint never fades either: its colour has to match the word beside it. */
+  .art-snap .art-on {
     transition: none;
   }
 }

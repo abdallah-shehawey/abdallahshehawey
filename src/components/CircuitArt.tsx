@@ -6,21 +6,22 @@
     bend, straight under the pin's name, via. Drawn in a 720×500 box where the 4:5
     portrait covers x 160–560, so they always meet its edges at any size. */
 const PINS = [
-  // pin y, bend (+down / −up), length after the edge: beside text, and with room
-  { y: 70, bend: -30, short: 92, long: 130, left: "SWDIO", right: "TX" },
-  { y: 112, bend: -30, short: 100, long: 190, left: "SWCLK", right: "RX" },
-  { y: 154, bend: -30, short: 88, long: 150, left: "NRST", right: "ADC" },
-  { y: 250, bend: 0, short: 92, long: 190, left: "CAN_TX", right: "PWM" },
-  { y: 346, bend: 30, short: 88, long: 112, left: "MOSI", right: "SCL" },
-  { y: 388, bend: 30, short: 100, long: 130, left: "MISO", right: "SDA" },
-  { y: 430, bend: 30, short: 92, long: 116, left: "SCK", right: "EXTI" },
+  // pin y, bend (+down / −up), length after the edge: beside text, with room, on the right
+  { y: 70, bend: -30, short: 92, long: 130, out: 78, left: "SWDIO", right: "TX" },
+  { y: 112, bend: -30, short: 100, long: 190, out: 86, left: "SWCLK", right: "RX" },
+  { y: 154, bend: -30, short: 88, long: 128, out: 74, left: "NRST", right: "ADC" },
+  { y: 250, bend: 0, short: 92, long: 190, out: 80, left: "CAN_TX", right: "PWM" },
+  { y: 346, bend: 30, short: 88, long: 112, out: 74, left: "MOSI", right: "SCL" },
+  { y: 388, bend: 30, short: 100, long: 130, out: 86, left: "MISO", right: "SDA" },
+  { y: 430, bend: 30, short: 92, long: 116, out: 84, left: "SCK", right: "EXTI" },
 ] as const;
 
-const PinTraces = ({ side, roomy, className }: { side: 1 | -1; roomy: boolean; className: string }) => (
+const PinTraces = ({ side, reach, className }: { side: 1 | -1; reach: "short" | "long" | "out"; className: string }) => (
   <g className={className}>
-    {PINS.map(({ y, bend, short, long, left, right }) => {
+    {PINS.map((pin) => {
+      const { y, bend } = pin;
       const edge = side > 0 ? 560 : 160;
-      const end = edge + side * (roomy ? long : short);
+      const end = edge + side * pin[reach];
       const endY = y + bend;
       const d = `M${edge} ${y}h${side * 14}l${side * Math.abs(bend)} ${bend}H${end - side * 5}`;
       return (
@@ -38,7 +39,7 @@ const PinTraces = ({ side, roomy, className }: { side: 1 | -1; roomy: boolean; c
             stroke="none"
             className="font-code text-[11px] [@media(max-height:760px)]:text-[12.5px]"
           >
-            {side > 0 ? right : left}
+            {side > 0 ? pin.right : pin.left}
           </text>
           <path
             d={d}
@@ -63,9 +64,9 @@ export const PortraitTraces = () => (
     strokeWidth="1.5"
     aria-hidden="true"
   >
-    <PinTraces side={1} roomy={false} className="text-accent" />
-    <PinTraces side={-1} roomy={false} className="text-primary min-[1850px]:hidden" />
-    <PinTraces side={-1} roomy className="text-primary hidden min-[1850px]:block" />
+    <PinTraces side={1} reach="out" className="text-accent" />
+    <PinTraces side={-1} reach="short" className="text-primary min-[1850px]:hidden" />
+    <PinTraces side={-1} reach="long" className="text-primary hidden min-[1850px]:block" />
   </svg>
 );
 
