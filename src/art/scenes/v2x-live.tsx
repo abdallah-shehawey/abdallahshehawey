@@ -355,12 +355,12 @@ const Scene = () => (
 
     <Board n={0} at={[...busy(hears, HOP.bridge, HOP.uart1 + 0.06), ...busy(everyBeat, HOP.outBridge - 0.02, HOP.outBridge + 0.08)]} />
     <Espressif x={ESP.x + 8} y={TOP + 15.5} size={13} />
-    <T x={ESP.x + 26} y={TOP + 19.5} label size={11}>ESP32-S3</T>
+    <T x={ESP.x + 26} y={TOP + 19.5} label size={11} mono={9.2}>ESP32-S3</T>
     <T x={ESP.x + 41} y={TOP + 37} anchor="middle" size={10.5} c={C.dim}>ESP-NOW</T>
 
     <Board n={1} at={busy(everyBeat, HOP.decide - 0.03, 0.12)} />
     <St x={STM.x + 8} y={TOP + 15.5} size={11.5} />
-    <T x={STM.x + 35} y={TOP + 19.5} label size={11}>STM32F446RE</T>
+    <T x={STM.x + 35} y={TOP + 19.5} label size={11} mono={9.2}>STM32F446RE</T>
     <Say
       x={STM.x + 58}
       y={TOP + 37}
@@ -372,7 +372,7 @@ const Scene = () => (
 
     <Board n={2} at={busy(everyBeat, HOP.pi - 0.02, HOP.pi + 0.12)} on={C.go} />
     <RaspberryPi x={PI.x + 8} y={TOP + 15.5} size={14.5} />
-    <T x={PI.x + 24} y={TOP + 19.5} label size={11}>Raspberry Pi</T>
+    <T x={PI.x + 24} y={TOP + 19.5} label size={11} mono={9.2}>Raspberry Pi</T>
     <Tint at={guard.map(([from, text]) => [from, text.endsWith("blocked") ? C.stop : C.dim])}>
       <Say x={PI.x + 48} y={TOP + 37} anchor="middle" size={10.5} c="currentColor" at={guard} />
     </Tint>

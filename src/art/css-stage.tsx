@@ -6,7 +6,7 @@ import advance from "./poetsen-one.json";
    README cannot run scripts, so here every part becomes CSS keyframes and a scene
    comes out as one plain SVG. Nothing on the site imports this file;
    scripts/readme-art.mjs puts it in the place of ./stage when it draws the scenes
-   for the GitHub profile. */
+   for the GitHub profile, whose pictures are all set in a monospaced font. */
 
 interface Sheet {
   seconds: number;
@@ -99,24 +99,31 @@ export const Tint = ({ at, children, ...rest }: { at: [number, string][]; childr
   return name ? <g {...rest} className={`s ${name}`}>{children}</g> : <g {...rest} color={color}>{children}</g>;
 };
 
-/** How wide the text is meant to be, so that another font cannot push it out of its place. */
-export const measure = (text: string, size: number, label = false) =>
-  [...text].reduce((sum, letter) => sum + (label ? ((advance as Record<string, number>)[letter] ?? 0.6) : 0.6), 0) * size;
+/** How wide a character of a monospaced font is, in em. */
+const MONO = 0.6;
 
-const Text = ({ children, className, x, y, c = C.ink, size = 11, anchor, label, rtl }: TextProps & { children: string }) => (
-  <text
-    x={short(x)}
-    y={short(y)}
-    fill={c}
-    fontSize={size}
-    textAnchor={anchor ?? (rtl ? "end" : undefined)}
-    textLength={rtl ? undefined : short(measure(children, size, label))}
-    className={[label ? "n" : "c", className].filter(Boolean).join(" ")}
-    xmlSpace={/^ | {2}| $/.test(children) ? "preserve" : undefined}
-  >
-    {rtl ? `\u2067${children}\u2069` : children}
-  </text>
-);
+const Text = ({ children, className, x, y, c = C.ink, size = 11, anchor, label, rtl, mono }: TextProps & { children: string }) => {
+  /* A label is in the site's own font there. Here it is monospaced and bold, a little
+     smaller where it would need more room than the site gives it. */
+  const room = [...children].reduce((sum, letter) => sum + ((advance as Record<string, number>)[letter] ?? 0.6), 0);
+  const ratio = Math.min(1, Math.max(0.92, room / (MONO * [...children].length)));
+  const fits = label && !rtl ? (mono ?? short(size * ratio)) : size;
+  return (
+    <text
+      x={short(x)}
+      y={short(y)}
+      fill={c}
+      fontSize={fits}
+      textAnchor={anchor ?? (rtl ? "end" : undefined)}
+      /* Holds the width, so that another font cannot push the text out of its place. */
+      textLength={rtl ? undefined : short([...children].length * MONO * fits)}
+      className={[rtl ? "a" : label && "n", className].filter(Boolean).join(" ") || undefined}
+      xmlSpace={/^ | {2}| $/.test(children) ? "preserve" : undefined}
+    >
+      {rtl ? `\u2067${children}\u2069` : children}
+    </text>
+  );
+};
 
 export const T = ({ children, ...text }: TextProps & { children: string | number }) => <Text {...text}>{`${children}`}</Text>;
 
@@ -149,7 +156,7 @@ export const Read = ({ of, from, to, every, ...text }: TextProps & { of: (t: num
 export const Type = ({ text, from, to = Infinity, cps = 18, ...rest }: TextProps & { text: string; from: number; to?: number; cps?: number }) => {
   const id = `t${useId().replace(/\W/g, "")}`;
   const size = rest.size ?? 11;
-  const width = measure(text, size);
+  const width = text.length * MONO * size;
   const letters = text.length;
   const typed = from + (letters - 1) / cps;
   const at = (n: number) => `transform:translate(${short(-width + (n * width) / letters)}px)`;

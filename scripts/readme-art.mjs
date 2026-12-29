@@ -2,9 +2,9 @@
 
      npm run readme-art -- <folder> [scene…]        (all scenes when none is named)
 
-   Each file is the scene the site shows, with its motion as CSS. It names the fonts
-   "Poetsen One" and "JetBrains Mono" and leaves it to whoever uses it to embed them. */
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+   Each file is the scene the site shows, with its motion as CSS, in the README's own
+   colours and font. */
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,31 +49,51 @@ const bundle = await build({
 const output = { exports: {} };
 new Function("module", "exports", "require", bundle.outputFiles[0].text)(output, output.exports, createRequire(import.meta.url));
 
-/* The site's colours are variables; a picture on its own needs them spelled out. */
-const variables = Object.fromEntries(
-  [...readFileSync(join(root, "src/index.css"), "utf8").matchAll(/--([\w-]+):\s*(\d+) (\d+)% (\d+)%;/g)].map(([, name, ...hsl]) => [name, hsl.map(Number)]),
-);
-const colour = ([h, s, l], alpha) => {
-  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
-  const channel = (n) => Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(((n + h / 30) % 12) - 3, 9 - ((n + h / 30) % 12), 1))));
-  const rgb = [0, 8, 4].map(channel);
-  return alpha ? `rgba(${rgb.join(",")},${alpha})` : `#${rgb.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+/* The README has a look of its own, a dark terminal with a blue accent, so the site's
+   colours become the ones of assets/kit.py in the profile's repo. */
+const theme = {
+  foreground: "#dbe2ea",
+  "muted-foreground": "#8b949e",
+  border: "#2b3440",
+  primary: "#58a6ff",
+  accent: "#3fb950",
+  background: "#0b1017",
+  card: "#161b22",
+  secondary: "#1b222c",
 };
-const settle = (text) =>
+const others = {
+  "#f5a524": "#e3b341",
+  "#f4596b": "#ff6a69",
+  "#2eb86f": "#3fb950",
+  "#a78bfa": "#bc8cff",
+  "hsl(220 15% 13%)": "#1c2430",
+  "hsl(220 15% 17%)": "#1f2833",
+  "hsl(150 70% 72%)": "#7ee787",
+};
+/* The logos keep the colours they have in assets/logos there. */
+const brands = { st: ["#3cb4e6"], espressif: ["#f0463c"], raspberrypi: ["#63c54d", "#c51850"] };
+
+const alpha = (hex, a) => (a ? `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",")},${a})` : hex);
+const coloured = (text) =>
   text
-    .replace(/hsl\(var\(--([\w-]+)\)(?:\s*\/\s*([\d.]+))?\)/g, (_, name, alpha) => colour(variables[name], alpha))
-    .replace(/hsl\((\d+) (\d+)% (\d+)%(?:\s*\/\s*([\d.]+))?\)/g, (_, h, s, l, alpha) => colour([+h, +s, +l], alpha))
-    .replace(/(?<!scale\()-?\d+\.\d{3,}/g, (n) => String(+(+n).toFixed(2)));
+    .replace(/hsl\(var\(--([\w-]+)\)(?:\s*\/\s*([\d.]+))?\)/g, (_, name, a) => alpha(theme[name], a))
+    .replace(/#[0-9a-f]{6}\b|hsl\(\d[^)]*\)/gi, (value) => others[value.toLowerCase()] ?? value);
+const rounded = (svg) => svg.replace(/-?\d+\.\d{3,}/g, (n) => String(+(+n).toFixed(/^-?0\./.test(n) ? 4 : 2)));
+const painted = (svg) =>
+  svg.replace(/<g data-logo="(\w+)"[^>]*>.*?<\/g>/gs, (logo, name) => {
+    const colours = [...brands[name]];
+    return logo.replaceAll(`fill="${theme.primary}"`, () => `fill="${colours.shift()}"`).replaceAll(/ fill-opacity="[^"]*"| data-logo="\w+"/g, "");
+  });
 
 const fonts =
-  ".c{font-family:'JetBrains Mono',ui-monospace,'DejaVu Sans Mono',Menlo,Consolas,monospace;font-variant-ligatures:none}" +
-  ".n{font-family:'Poetsen One','Noto Sans Arabic','Segoe UI',Tahoma,system-ui,sans-serif}.c,.n{white-space:pre}";
+  "text{font-family:ui-monospace,'SF Mono','JetBrains Mono','Fira Code','DejaVu Sans Mono',Menlo,Consolas,monospace;font-variant-ligatures:none;white-space:pre}" +
+  ".n{font-weight:600}.a{font-family:'Noto Sans Arabic','Noto Naskh Arabic','Segoe UI',Tahoma,system-ui,sans-serif}";
 
 mkdirSync(folder, { recursive: true });
 names.forEach((name, i) => {
   const { svg, css } = output.exports.draw[i]();
-  const style = `<style>${fonts}${css.replace(/hsl\([^)]*\)[^);]*\)?/g, settle)}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>`;
-  const file = settle(svg).replace(/(<svg[^>]*>)/, `$1${style}`);
+  const style = `<style>${fonts}${coloured(css)}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>`;
+  const file = painted(coloured(rounded(svg))).replace(/(<svg[^>]*>)/, `$1${style}`);
   if (/NaN|undefined|Infinity|hsl\(/.test(file)) throw new Error(`${name}: something is missing in the drawing`);
   writeFileSync(join(folder, `${name}.svg`), `${file}\n`);
   console.log(`${name}.svg  ${(Buffer.byteLength(file) / 1024).toFixed(1)} KB`);

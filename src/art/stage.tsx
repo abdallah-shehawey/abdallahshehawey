@@ -294,6 +294,8 @@ export interface TextProps {
   label?: boolean;
   /** Arabic, reading right to left and ending at x unless anchored elsewhere. */
   rtl?: boolean;
+  /** Size of a label where it is set in a monospaced font, as on GitHub (css-stage). */
+  mono?: number;
   className?: string;
 }
 
