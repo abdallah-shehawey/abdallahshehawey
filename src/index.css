@@ -151,6 +151,35 @@
   }
 }
 
+/* The project drawings (src/art). */
+@layer components {
+  .art-stage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .art-code {
+    font-family: "JetBrains Mono", monospace;
+    font-variant-ligatures: none;
+    white-space: pre;
+  }
+
+  .art-label {
+    font-family: "Poetsen One", system-ui, sans-serif;
+  }
+
+  .art-on {
+    transition: opacity 0.15s linear;
+  }
+
+  .art-tint {
+    transition: color 0.2s linear;
+  }
+}
+
 /* Keyframes animate transform/opacity only, so they run on the GPU compositor
    and never touch layout — this is what keeps everything smooth. */
 @keyframes signal {
