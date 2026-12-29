@@ -8,11 +8,11 @@
 const PINS = [
   // pin y, bend (+down / −up), length after the edge: beside text, with room, on the right
   { y: 70, bend: -30, short: 92, long: 130, out: 78, left: "SWDIO", right: "TX" },
-  { y: 112, bend: -30, short: 100, long: 190, out: 86, left: "SWCLK", right: "RX" },
+  { y: 112, bend: -30, short: 96, long: 190, out: 86, left: "SWCLK", right: "RX" },
   { y: 154, bend: -30, short: 88, long: 128, out: 74, left: "NRST", right: "ADC" },
   { y: 250, bend: 0, short: 92, long: 190, out: 80, left: "CAN_TX", right: "PWM" },
   { y: 346, bend: 30, short: 88, long: 112, out: 74, left: "MOSI", right: "SCL" },
-  { y: 388, bend: 30, short: 100, long: 130, out: 86, left: "MISO", right: "SDA" },
+  { y: 388, bend: 30, short: 96, long: 130, out: 86, left: "MISO", right: "SDA" },
   { y: 430, bend: 30, short: 92, long: 116, out: 84, left: "SCK", right: "EXTI" },
 ] as const;
 
