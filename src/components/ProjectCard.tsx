@@ -4,6 +4,7 @@ import { Github, ArrowUpRight } from "lucide-react";
 import { easeOutExpo, hoverLift } from "@/lib/motion";
 import TechIcon from "@/components/TechIcon";
 import TechTag from "@/components/TechTag";
+import ProjectArt from "@/art/ProjectArt";
 import type { Project } from "@/data/projects";
 
 /* Cards with a repo are one big link (click anywhere opens GitHub).
@@ -30,13 +31,26 @@ const cardClass =
 const ProjectCard = forwardRef<HTMLElement, { project: Project }>(({ project }, ref) => {
   const body = (
     <>
-      <div className="flex items-start gap-3 mb-3 pr-8">
+      {/* Edge to edge, and the same shape on every card, so a row stays level */}
+      <ProjectArt
+        name={project.art}
+        className="-mx-5 -mt-5 mb-5 aspect-[8/5] rounded-t-[calc(0.75rem-1px)] border-b border-border"
+      />
+
+      <div className="relative flex items-start gap-3 mb-3 pr-8">
         <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors shrink-0">
           <TechIcon icon={project.icon} className="w-6 h-6" />
         </div>
         <h3 className="font-semibold font-mono text-foreground text-sm leading-tight">
           {project.title}
         </h3>
+        {/* Repo indicator */}
+        {project.github && !project.variants && (
+          <div className="absolute top-0 right-0 flex items-center gap-1 text-primary">
+            <Github className="w-4 h-4" />
+            <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 translate-y-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-[opacity,transform] duration-200" />
+          </div>
+        )}
       </div>
 
       <p className="text-muted-foreground text-sm mb-4">{project.description}</p>
@@ -61,14 +75,6 @@ const ProjectCard = forwardRef<HTMLElement, { project: Project }>(({ project }, 
               {variant.label}
             </a>
           ))}
-        </div>
-      )}
-
-      {/* Repo indicator */}
-      {project.github && !project.variants && (
-        <div className="absolute top-4 right-4 flex items-center gap-1 text-primary">
-          <Github className="w-4 h-4" />
-          <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 translate-y-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-[opacity,transform] duration-200" />
         </div>
       )}
     </>

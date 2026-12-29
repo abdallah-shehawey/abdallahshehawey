@@ -1,20 +1,11 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight, Award, Github, GraduationCap, MonitorSmartphone } from "lucide-react";
+import { ArrowRight, Award, Github, GraduationCap } from "lucide-react";
 import { smooth } from "@/lib/motion";
 import { featuredProject } from "@/data/projects";
-import TechIcon from "@/components/TechIcon";
 import TechTag from "@/components/TechTag";
 import ArtFigure from "@/components/ArtFigure";
-
-/* The V2X system chain, rendered as monospace "hardware nodes" — a pure-CSS
-   nod to the real architecture (STM32 → ESP32 → Raspberry Pi → dashboard). */
-const systemChain = [
-  { icon: "st", name: "STM32F446RE", detail: "FreeRTOS safety core · 5 ADAS modules · 50 ms cycle" },
-  { icon: "espressif", name: "2× ESP32-S3", detail: "ESP-NOW V2V radio bridge between vehicles" },
-  { icon: "raspberrypi", name: "Raspberry Pi", detail: "IPC hub · MQTT V2N · ONNX pedestrian AI" },
-  { icon: MonitorSmartphone, name: "Driver Interface", detail: "Live telemetry dashboard + phone remote control" },
-];
+import ProjectArt from "@/art/ProjectArt";
 
 interface FeaturedProjectProps {
   variant?: "full" | "teaser";
@@ -119,38 +110,15 @@ const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
             </div>
           </div>
 
-          {/* Teaser: the architecture chain. Full: the simulation, which draws the same boards. */}
+          {/* Teaser: the safety core deciding, module by module. Full: the whole simulation. */}
           {isTeaser ? (
-            <div className="hidden lg:flex flex-col justify-center">
-              <p className="text-xs font-mono text-muted-foreground mb-4">// system architecture</p>
-              <div className="space-y-0">
-                {systemChain.map((node, i) => {
-                  return (
-                    <div key={node.name}>
-                      <motion.div
-                        className="flex items-center gap-4 p-4 rounded-xl bg-secondary/50 border border-border"
-                        initial={{ opacity: 0, x: 24 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={smooth(0.1 + i * 0.1)}
-                      >
-                        <div className="p-2.5 rounded-lg bg-primary/10 shrink-0">
-                          <TechIcon icon={node.icon} className="w-6 h-6" />
-                        </div>
-                        <div>
-                          <div className="font-mono font-semibold text-sm text-foreground">{node.name}</div>
-                          <div className="text-xs text-muted-foreground">{node.detail}</div>
-                        </div>
-                      </motion.div>
-                      {i < systemChain.length - 1 && (
-                        <div className="flex justify-center py-1" aria-hidden="true">
-                          <div className="w-0.5 h-4 bg-gradient-to-b from-primary/50 to-primary/10" />
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+            <div className="-mx-3 sm:mx-0 self-center">
+              <p className="text-xs font-mono text-muted-foreground mb-4 mx-3 sm:mx-0">// inside the car, every 50 ms</p>
+              <ProjectArt
+                name="v2x-live"
+                className="w-full max-w-[36rem] mx-auto lg:mr-0 aspect-[360/392] rounded-xl border border-primary/30"
+                label="Animated diagram: the five safety modules take turns. Forward collision, brake light, blind spot, do not pass and intersection each measure the gap or the speed, set their two flag bits, and the car warns the driver or blocks the move"
+              />
             </div>
           ) : (
             <div className="self-center">

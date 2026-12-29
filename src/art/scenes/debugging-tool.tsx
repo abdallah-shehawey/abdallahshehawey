@@ -76,7 +76,7 @@ const Scene = () => (
       </g>
     ))}
     <On at={[[GO + SHORT, seconds - 0.3]]}>
-      <path d="M220 171.500H280M224 168l-4 3.500l4 3.500M276 168l4 3.500l-4 3.500" stroke={C.teal} />
+      <path d="M220 171.5H280M224 168l-4 3.5l4 3.5M276 168l4 3.5l-4 3.5" stroke={C.teal} />
       <T x={250} y={192} anchor="middle" size={12} c={C.teal}>-30% time</T>
     </On>
   </Stage>

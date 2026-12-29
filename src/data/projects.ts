@@ -34,6 +34,8 @@ export interface Project {
   icon: TechIcon;
   tags: string[];
   group: ProjectGroup;
+  /** The animated drawing on the card: a file name in src/art/scenes. */
+  art: string;
   /** GitHub repo — projects with a link are listed first and open on click. */
   github?: string;
   /** Sibling repos of the same project family, shown as small link chips. */
@@ -84,6 +86,7 @@ export const projects: Project[] = [
     icon: "st",
     tags: ["ARM Cortex-M", "STM32", "Bare-metal"],
     group: "Embedded",
+    art: "stm32-cots",
     github: "https://github.com/abdallah-shehawey/COTS-STM32F446xx",
     variants: [
       { label: "F103", url: "https://github.com/abdallah-shehawey/COTS-STM32F103xx" },
@@ -98,6 +101,7 @@ export const projects: Project[] = [
     icon: "freertos",
     tags: ["RTOS", "Scheduler", "AVR"],
     group: "Embedded",
+    art: "rtos-avr",
     github: "https://github.com/abdallah-shehawey/RTOS-AVR",
   },
   {
@@ -107,6 +111,7 @@ export const projects: Project[] = [
     icon: Music,
     tags: ["ARM Cortex-M4", "Audio", "SD Card"],
     group: "Embedded",
+    art: "mp3-player",
     github: "https://github.com/abdallah-shehawey/MP3_Player",
   },
   {
@@ -116,6 +121,7 @@ export const projects: Project[] = [
     icon: "atmega",
     tags: ["AVR", "MCAL / HAL", "Embedded C"],
     group: "Embedded",
+    art: "atmega32-drivers",
     github: "https://github.com/abdallah-shehawey/ATMega32-Drivers",
   },
   {
@@ -125,6 +131,7 @@ export const projects: Project[] = [
     icon: Landmark,
     tags: ["AVR", "Embedded C", "EEPROM"],
     group: "Embedded",
+    art: "bank-database",
     github: "https://github.com/abdallah-shehawey/Bank_DataBase",
   },
   {
@@ -134,6 +141,7 @@ export const projects: Project[] = [
     icon: Shield,
     tags: ["Security", "EEPROM", "Keypad"],
     group: "Embedded",
+    art: "advanced-safe",
     github: "https://github.com/abdallah-shehawey/SECURITY-Files",
   },
   {
@@ -143,6 +151,7 @@ export const projects: Project[] = [
     icon: Home,
     tags: ["IoT", "Embedded C", "AVR"],
     group: "Embedded",
+    art: "smart-home",
     github: "https://github.com/abdallah-shehawey/Smart-Home",
   },
   {
@@ -152,6 +161,7 @@ export const projects: Project[] = [
     icon: Lightbulb,
     tags: ["AVR", "Embedded C", "Automation"],
     group: "Embedded",
+    art: "smart-room",
     github: "https://github.com/abdallah-shehawey/Smart-Room",
   },
   {
@@ -161,6 +171,7 @@ export const projects: Project[] = [
     icon: Clock,
     tags: ["AVR", "I2C", "LCD"],
     group: "Embedded",
+    art: "rtc-watch",
     github: "https://github.com/abdallah-shehawey/Real-Time-Clock",
   },
   {
@@ -170,6 +181,7 @@ export const projects: Project[] = [
     icon: Sprout,
     tags: ["AVR", "Embedded C", "Sensors"],
     group: "Embedded",
+    art: "smart-garden",
     github: "https://github.com/abdallah-shehawey/Smart-Garden",
   },
   {
@@ -179,6 +191,7 @@ export const projects: Project[] = [
     icon: "assembly",
     tags: ["C", "Assembler", "Parsing"],
     group: "Embedded",
+    art: "instructions-decoder",
     github: "https://github.com/abdallah-shehawey/Assempler",
   },
   {
@@ -188,6 +201,7 @@ export const projects: Project[] = [
     icon: "c",
     tags: ["C", "Data Structures", "Console"],
     group: "Embedded",
+    art: "c-projects",
     github: "https://github.com/abdallah-shehawey/C-Project",
   },
   {
@@ -197,6 +211,7 @@ export const projects: Project[] = [
     icon: "cplusplus",
     tags: ["C++", "Problem Solving", "ICPC"],
     group: "Embedded",
+    art: "icpc-assiut",
     github: "https://github.com/abdallah-shehawey/PS_Assuit_Sheet",
   },
   {
@@ -206,6 +221,7 @@ export const projects: Project[] = [
     icon: "can",
     tags: ["CAN", "Diagnostics", "STM32"],
     group: "Embedded",
+    art: "can-bus-analyzer",
   },
   {
     title: "Battery Management System",
@@ -214,6 +230,7 @@ export const projects: Project[] = [
     icon: Battery,
     tags: ["Power", "ADC", "Monitoring"],
     group: "Embedded",
+    art: "battery-management",
   },
   {
     title: "Traffic Light Controller",
@@ -222,6 +239,7 @@ export const projects: Project[] = [
     icon: Car,
     tags: ["RTOS", "Timers", "State Machine"],
     group: "Embedded",
+    art: "traffic-light",
   },
   {
     title: "Electronic Voting Machine",
@@ -229,6 +247,7 @@ export const projects: Project[] = [
     icon: Vote,
     tags: ["Security", "UART", "LCD"],
     group: "Embedded",
+    art: "voting-machine",
   },
   {
     title: "IoT Weather Station",
@@ -237,6 +256,7 @@ export const projects: Project[] = [
     icon: "espressif",
     tags: ["ESP32", "IoT", "Cloud"],
     group: "Embedded",
+    art: "weather-station",
   },
   {
     title: "Firmware Optimization",
@@ -245,6 +265,7 @@ export const projects: Project[] = [
     icon: Zap,
     tags: ["Optimization", "Memory", "Performance"],
     group: "Embedded",
+    art: "firmware-optimization",
   },
   {
     title: "Debugging Tool",
@@ -253,6 +274,7 @@ export const projects: Project[] = [
     icon: Wrench,
     tags: ["Debugging", "Testing", "Tools"],
     group: "Embedded",
+    art: "debugging-tool",
   },
   {
     title: "WhatsApp Desktop for Linux",
@@ -261,6 +283,7 @@ export const projects: Project[] = [
     icon: "whatsapp",
     tags: ["Electron", "Linux Desktop", "Packaging"],
     group: "Linux",
+    art: "whatsapp-desktop",
     github: "https://github.com/abdallah-shehawey/whatsapp-desktop",
   },
   {
@@ -270,6 +293,7 @@ export const projects: Project[] = [
     icon: "whatsapp",
     tags: ["C", "GTK4", "WebKitGTK"],
     group: "Linux",
+    art: "whatsapp-gtk4",
     github: "https://github.com/abdallah-shehawey/whatsapp",
   },
   {
@@ -279,6 +303,7 @@ export const projects: Project[] = [
     icon: Package,
     tags: ["Linux", "Packaging", "GitHub Pages"],
     group: "Linux",
+    art: "shinux-repo",
     github: "https://github.com/abdallah-shehawey/shinux-repo",
   },
   {
@@ -288,6 +313,7 @@ export const projects: Project[] = [
     icon: "bash",
     tags: ["C", "Syscalls", "Shell"],
     group: "Linux",
+    art: "linux-shells",
     github: "https://github.com/abdallah-shehawey/SPL-Udemy",
   },
   {
@@ -297,6 +323,7 @@ export const projects: Project[] = [
     icon: Gamepad2,
     tags: ["Linux", "Steam / Proton", "Shell"],
     group: "Linux",
+    art: "gaming-on-linux",
     github: "https://github.com/abdallah-shehawey/Gaming-on-Linux",
   },
   {
@@ -306,6 +333,7 @@ export const projects: Project[] = [
     icon: "zsh",
     tags: ["Linux", "Zsh", "Neovim"],
     group: "Linux",
+    art: "dotfiles",
     github: "https://github.com/abdallah-shehawey/dotfiles-linux",
   },
   {
@@ -315,6 +343,7 @@ export const projects: Project[] = [
     icon: "bash",
     tags: ["Linux", "C", "Shell"],
     group: "Linux",
+    art: "simple-shell",
     github: "https://github.com/abdallah-shehawey/Linux-Simple-Shell",
   },
   {
@@ -324,6 +353,7 @@ export const projects: Project[] = [
     icon: "linux",
     tags: ["Embedded Linux", "Notes", "Self-study"],
     group: "Notes",
+    art: "embedded-linux",
     github: "https://github.com/abdallah-shehawey/Embedded-Linux-Notes",
   },
   {
@@ -333,6 +363,7 @@ export const projects: Project[] = [
     icon: Terminal,
     tags: ["Linux", "Syscalls", "C"],
     group: "Notes",
+    art: "system-programming",
     github: "https://github.com/abdallah-shehawey/System-programming-in-Linux",
   },
   {
@@ -342,6 +373,7 @@ export const projects: Project[] = [
     icon: "docker",
     tags: ["DevOps", "Docker", "CI/CD"],
     group: "Notes",
+    art: "devops",
     github: "https://github.com/abdallah-shehawey/DevOps",
   },
   {
@@ -351,6 +383,7 @@ export const projects: Project[] = [
     icon: Globe,
     tags: ["Next.js", "Supabase", "Tailwind CSS"],
     group: "Web",
+    art: "shinux-website",
     github: "https://github.com/abdallah-shehawey/shinux-website",
   },
   {
@@ -360,6 +393,7 @@ export const projects: Project[] = [
     icon: Link,
     tags: ["Next.js", "TypeScript", "Firebase"],
     group: "Web",
+    art: "linkora",
     github: "https://github.com/abdallah-shehawey/linkora",
   },
   {
@@ -369,6 +403,7 @@ export const projects: Project[] = [
     icon: GraduationCap,
     tags: ["JavaScript", "Web", "UI"],
     group: "Web",
+    art: "eece-azhar",
     github: "https://github.com/abdallah-shehawey/EECE-Azhar",
   },
   {
@@ -378,6 +413,7 @@ export const projects: Project[] = [
     icon: "python",
     tags: ["Python", "PySide6 / Qt", "Desktop"],
     group: "Web",
+    art: "daftar-accounts",
     github: "https://github.com/abdallah-shehawey/QT-Application",
   },
 ];

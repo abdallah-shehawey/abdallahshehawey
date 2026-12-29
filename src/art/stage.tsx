@@ -279,6 +279,7 @@ export interface TextProps {
   anchor?: "start" | "middle" | "end";
   /** The site's own typeface, for names. Code and values stay monospace. */
   label?: boolean;
+  /** Arabic, reading right to left and ending at x unless anchored elsewhere. */
   rtl?: boolean;
   className?: string;
 }
@@ -288,14 +289,17 @@ const textProps = ({ x, y, c = C.ink, size = 11, anchor, label, rtl }: TextProps
   y,
   fill: c,
   fontSize: size,
-  textAnchor: anchor,
+  textAnchor: anchor ?? (rtl ? "end" : undefined),
   className: label ? "art-label" : "art-code",
   xmlSpace: "preserve",
-  ...(rtl ? { direction: "rtl" as const } : {}),
 });
 
+/* A right-to-left isolate keeps mixed Arabic and English in order without the
+   direction attribute, which would also turn text-anchor around. */
+const written = (text: string | number, rtl?: boolean) => (rtl && text !== "" ? `\u2067${text}\u2069` : `${text}`);
+
 export const T = ({ children, ...text }: TextProps & { children: string | number }) => (
-  <text {...textProps(text)}>{children}</text>
+  <text {...textProps(text)}>{written(children, text.rtl)}</text>
 );
 
 /** Text that is a function of the time, re-read at `marks`. */
@@ -306,13 +310,13 @@ const Live = ({ read, marks, ...text }: TextProps & { read: (t: number) => strin
   useTrack({
     marks,
     apply: (now) => {
-      const next = read(now);
+      const next = written(read(now), text.rtl);
       if (ref.current && drawn.current !== next) ref.current.textContent = drawn.current = next;
     },
   });
   return (
     <text ref={ref} {...textProps(text)}>
-      {read(t)}
+      {written(read(t), text.rtl)}
     </text>
   );
 };
