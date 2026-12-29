@@ -67,7 +67,7 @@ const Scene = () => (
     <On at={[ZOMBIE]}>
       <rect x="24" y="48" width="122" height="46" rx="6" fill={C.panel} stroke={C.teal} />
       <T x={85} y={67} anchor="middle" size={11.5}>parent</T>
-      <Say x={85} y={84} anchor="middle" size={11} c={C.dim} at={[[ZOMBIE[0], "running"], [ZOMBIE[0] + 1.2, "sleep(), no wait()"]]} />
+      <Say x={85} y={84} anchor="middle" size={10.4} c={C.dim} at={[[ZOMBIE[0], "running"], [ZOMBIE[0] + 1.2, "sleep(), no wait()"]]} />
       <path d="M85 94V120" stroke={C.line} strokeWidth="1.5" />
       <Packet path={[[85, 94], [85, 120]]} at={[[ZOMBIE[0] + 0.5, ZOMBIE[0] + 0.9]]} />
       <Tint at={[[0, C.go], [ZOMBIE[0] + 2.2, C.stop]]}>
