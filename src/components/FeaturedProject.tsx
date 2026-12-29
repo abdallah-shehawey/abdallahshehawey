@@ -21,6 +21,22 @@ const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
     </div>
   );
 
+  const badges = (
+    <div className="flex flex-wrap items-center gap-3 mb-5">
+      <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/30 text-accent text-sm font-mono">
+        <GraduationCap className="w-4 h-4" />
+        Graduation Project
+      </span>
+      <span className="px-3 py-1.5 rounded-full bg-secondary text-secondary-foreground text-sm font-mono">
+        {featuredProject.period}
+      </span>
+      <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-mono">
+        <Award className="w-4 h-4" />
+        {featuredProject.grade}
+      </span>
+    </div>
+  );
+
   return (
     <motion.article
       className="relative rounded-2xl border-glow bg-card/60 backdrop-blur-sm overflow-hidden"
@@ -36,24 +52,12 @@ const FeaturedProject = ({ variant = "full" }: FeaturedProjectProps) => {
       </div>
 
       <div className={`relative p-6 ${isTeaser ? "md:p-10" : "md:p-8"}`}>
-        {/* Badges */}
-        <div className="flex flex-wrap items-center gap-3 mb-5">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/30 text-accent text-sm font-mono">
-            <GraduationCap className="w-4 h-4" />
-            Graduation Project
-          </span>
-          <span className="px-3 py-1.5 rounded-full bg-secondary text-secondary-foreground text-sm font-mono">
-            {featuredProject.period}
-          </span>
-          <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-mono">
-            <Award className="w-4 h-4" />
-            {featuredProject.grade}
-          </span>
-        </div>
+        {!isTeaser && badges}
 
         <div className={`grid gap-8 ${isTeaser ? "lg:gap-14 lg:grid-cols-[1.2fr_1fr]" : "lg:gap-10 lg:grid-cols-[1fr_1.15fr]"}`}>
           {/* Overview */}
-          <div>
+          <div className={isTeaser ? "self-center" : undefined}>
+            {isTeaser && badges}
             <h3 className="text-2xl md:text-3xl font-bold font-mono mb-2">
               <span className="text-gradient">{featuredProject.title}</span>
             </h3>

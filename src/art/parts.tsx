@@ -168,7 +168,7 @@ export const Bits = ({
   bits: [number, 0 | 1][][];
   lit?: string;
 }) => (
-  <g>
+  <g className="art-snap">
     {bits.map((steps, i) => (
       <Tint key={i} at={steps.map(([from, bit]) => [from, bit ? lit : C.line])}>
         <rect x={x + i * w + 0.75} y={y} width={w - 1.5} height={h} rx="1.5" fill="currentColor" fillOpacity="0.9" />
@@ -292,7 +292,7 @@ export const Digit = ({
     ) : null;
   });
   return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <g className="art-snap" transform={`translate(${x} ${y}) scale(${scale})`}>
       <path d={SEGMENTS.join("")} fill={c} opacity="0.09" />
       {on ? <On at={on}>{body}</On> : body}
     </g>

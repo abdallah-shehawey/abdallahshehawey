@@ -132,7 +132,7 @@ const Projects = () => {
                     <div className="h-px flex-1 bg-gradient-to-r from-primary/40 via-border to-transparent" />
                   </div>
 
-                  <div className="relative grid sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
+                  <div className="relative grid sm:grid-cols-2 xl:grid-cols-3 min-[1400px]:grid-cols-4 gap-5">
                     {items.map((project) => (
                       <ProjectCard key={project.title} project={project} />
                     ))}

@@ -62,7 +62,7 @@ const Scene = () => (
 
     {/* file descriptors */}
     <rect x="198" y="29" width="110" height="66" rx="6" fill={C.panel} stroke={C.line} />
-    <T x={206} y={43} size={10.5} c={C.dim}>file descriptors</T>
+    <T x={253} y={43} size={10} anchor="middle" c={C.dim}>file descriptors</T>
     {["0", "1", "2"].map((fd, i) => (
       <g key={fd}>
         <Tint at={i === 1 ? [[0, C.teal], [REDIRECT[0], C.warn], [REDIRECT[1], C.teal]] : i === 0 ? [[0, C.teal], [INPUT[0], C.warn], [INPUT[1], C.teal]] : [[0, C.teal]]}>

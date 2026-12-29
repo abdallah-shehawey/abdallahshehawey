@@ -178,6 +178,12 @@
   .art-tint {
     transition: color 0.2s linear;
   }
+
+  /* Bits and digits flip at once, or a fast one would still show the last value. */
+  .art-snap .art-on,
+  .art-snap .art-tint {
+    transition: none;
+  }
 }
 
 /* Keyframes animate transform/opacity only, so they run on the GPU compositor

@@ -40,7 +40,7 @@ const Scene = () => (
 
     {/* digit enables */}
     {xs.map((x, i) => (
-      <g key={x}>
+      <g key={x} className="art-snap">
         <rect x={x - 2} y="106" width="34" height="16" rx="3" fill={C.board} stroke={C.line} />
         <On at={[...slow[i], [SLOW, seconds]]}>
           <rect x={x - 2} y="106" width="34" height="16" rx="3" fill={C.warn} fillOpacity="0.35" stroke={C.warn} />
