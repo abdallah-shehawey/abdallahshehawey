@@ -89,7 +89,7 @@ const FeaturedProject = () => (
           <ProjectArt
             name="v2x-live"
             className="w-full aspect-[360/392] rounded-xl border border-primary/30"
-            label="Animated diagram: the five safety modules take turns. Forward collision, brake light, blind spot, do not pass and intersection each measure the gap or the speed, set their two flag bits, and the car warns the driver or blocks the move"
+            label="Animated diagram of a message on its way: another car sends it over ESP-NOW, the ESP32 hands it to the STM32 over UART, one of the five safety modules sets its two flag bits, the buzzer and the LEDs answer, and the Raspberry Pi blocks the unsafe move. Forward collision, brake light, blind spot, do not pass and intersection take turns"
           />
         </div>
         <div className="flex flex-wrap gap-1.5">
