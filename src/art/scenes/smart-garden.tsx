@@ -82,9 +82,11 @@ const Scene = () => (
     <path d="M182 100V126M196 100V126M182 106H196M182 118H196M258 100V126M272 100V126M286 100V126M300 100V126M258 106H308M258 118H308" stroke={C.dim} strokeWidth="2" />
     <path d="M198 78V126M256 78V126" stroke={C.teal} strokeWidth="2.5" />
     <circle cx="264" cy="92" r="4" fill={C.board} stroke={C.warn} />
-    <g transform="translate(0 125)">
+    <g clipPath="url(#garden-sky)">
       <Move linear keys={[[0, { x: 330 }], [7.8, { x: 330 }], [8.8, { x: 280 }], [11.2, { x: 280 }], [13, { x: 180 }], [13.4, { o: 1 }], [13.8, { o: 0 }], [13.9, { x: 330 }], [14, { o: 1 }]]}>
-        <Person walks={[[7.8, 8.8], [11.2, 13]]} flip />
+        <g transform="translate(0 125)">
+          <Person walks={[[7.8, 8.8], [11.2, 13]]} flip />
+        </g>
       </Move>
     </g>
     <On at={[[BELL, BELL + 0.25], [BELL + 0.5, BELL + 0.75], [BELL + 1, BELL + 1.25]]}>

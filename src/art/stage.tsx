@@ -19,10 +19,11 @@ import {
      <Tint at={[[0, C.go]]}>  a colour that changes at given seconds
      <Move keys={…}>          the only thing that moves: place, turn, size, fade
 
-   Moves run as browser animations of transform and opacity. Everything else
-   switches on one timer per scene that sleeps until the next change, so a still
-   moment costs nothing. A scene runs only while it is on screen and the tab is
-   showing, and with reduced motion it stays on its `still` second.
+   Moves are browser animations of transform and opacity, playing only during the
+   seconds in which they go somewhere. Everything else switches on one timer per
+   scene that sleeps until the next change, so a still moment costs nothing. A
+   scene runs only while it is on screen and the tab is showing, and with reduced
+   motion it stays on its `still` second.
 
    <Frame time={t}> draws any scene as it looks at second t, with no timer. */
 
@@ -46,9 +47,10 @@ interface Track {
   /** Seconds at which this part changes. */
   marks?: number[];
   apply?: (t: number) => void;
-  /** Browser keyframes, and the element they run on. */
+  /** Browser keyframes, the element they run on, and when they go somewhere. */
   frames?: Keyframe[];
   el?: () => Element | null;
+  moving?: Span[];
 }
 
 interface StageValue {
@@ -97,6 +99,8 @@ const watch = (el: Element, onChange: (visible: boolean) => void) => {
   };
 };
 
+const within = (spans: Span[], t: number) => spans.some(([from, to]) => t >= from && t < to);
+
 /** Runs a scene's parts on one shared clock. Returns the way to stop it. */
 const play = (svg: Element, tracks: Set<Track>, seconds: number) => {
   const length = seconds * 1000;
@@ -104,12 +108,12 @@ const play = (svg: Element, tracks: Set<Track>, seconds: number) => {
   const moves = parts.flatMap((part) => {
     const el = part.el?.();
     if (!part.frames || !el?.animate) return [];
-    const move = el.animate(part.frames, { duration: length, iterations: Infinity });
-    move.pause();
-    return [move];
+    const animation = el.animate(part.frames, { duration: length, iterations: Infinity });
+    animation.pause();
+    return [{ animation, spans: part.moving ?? [], playing: false }];
   });
   const switches = parts.filter((part) => part.apply);
-  const marks = [...new Set(switches.flatMap((part) => part.marks ?? []))]
+  const marks = [...new Set(parts.flatMap((part) => part.marks ?? part.moving?.flat() ?? []))]
     .filter((mark) => mark > 0 && mark < seconds)
     .sort((a, b) => a - b);
 
@@ -119,9 +123,24 @@ const play = (svg: Element, tracks: Set<Track>, seconds: number) => {
   let running = false;
   let onScreen = false;
 
+  const halt = (move: (typeof moves)[number], at: number) => {
+    move.animation.pause();
+    move.animation.currentTime = at;
+    move.playing = false;
+  };
+
   const step = () => {
-    const t = ((played + performance.now() - startedAt) % length) / 1000;
+    const elapsed = played + performance.now() - startedAt;
+    const t = (elapsed % length) / 1000;
     switches.forEach((part) => part.apply?.(t));
+    moves.forEach((move) => {
+      const shouldPlay = within(move.spans, t);
+      if (shouldPlay === move.playing) return;
+      if (!shouldPlay) return halt(move, elapsed);
+      move.animation.currentTime = elapsed;
+      move.animation.play();
+      move.playing = true;
+    });
     const next = marks.find((mark) => mark > t + 0.001) ?? seconds;
     timer = window.setTimeout(step, (next - t) * 1000 + 1);
   };
@@ -132,15 +151,11 @@ const play = (svg: Element, tracks: Set<Track>, seconds: number) => {
     running = shouldRun;
     if (running) {
       startedAt = performance.now();
-      moves.forEach((move) => {
-        move.currentTime = played;
-        move.play();
-      });
       step();
     } else {
       played += performance.now() - startedAt;
       window.clearTimeout(timer);
-      moves.forEach((move) => move.pause());
+      moves.forEach((move) => move.playing && halt(move, played));
     }
   };
 
@@ -154,7 +169,7 @@ const play = (svg: Element, tracks: Set<Track>, seconds: number) => {
     unwatch();
     document.removeEventListener("visibilitychange", update);
     window.clearTimeout(timer);
-    moves.forEach((move) => move.cancel());
+    moves.forEach((move) => move.animation.cancel());
   };
 };
 
@@ -222,8 +237,6 @@ export const Stage = ({ seconds, still, viewBox = "0 0 320 200", children }: Sta
     </svg>
   );
 };
-
-const within = (spans: Span[], t: number) => spans.some(([from, to]) => t >= from && t < to);
 
 /** The last value set at or before t. */
 const valueAt = <T,>(steps: readonly (readonly [number, T])[], t: number, fallback: T) =>
@@ -369,7 +382,7 @@ export const Move = ({
   const { t, seconds } = useStage();
   const ref = useRef<SVGGElement>(null);
 
-  const { frames, at } = useMemo(() => {
+  const { frames, moving, at } = useMemo(() => {
     const uses = (...names: (keyof Key[1])[]) => keys.some(([, to]) => names.some((name) => to[name] !== undefined));
     const moves = uses("x", "y", "r", "s", "sx", "sy");
     const fades = uses("o");
@@ -386,6 +399,12 @@ export const Move = ({
       ...(moves ? { transform: css(k) } : {}),
       ...(fades ? { opacity: k.o } : {}),
     }));
+    const same = (a: typeof state, b: typeof state) => (Object.keys(a) as (keyof typeof state)[]).every((name) => a[name] === b[name]);
+    const moving = full.slice(1).flatMap(([to, k], i): Span[] => {
+      const [from, before] = full[i];
+      /* A jump lasts no time at all, so give it long enough to be seen to. */
+      return same(before, k) ? [] : [[from, Math.max(to, from + 0.03)]];
+    });
     const at = (now: number) => {
       const next = full.findIndex(([time]) => time > now);
       const [t1, b] = next < 0 ? full[full.length - 1] : full[next];
@@ -400,10 +419,10 @@ export const Move = ({
         opacity: fades ? mix("o") : undefined,
       };
     };
-    return { frames, at };
+    return { frames, moving, at };
   }, [keys, linear, seconds]);
 
-  useTrack({ frames, el: () => ref.current });
+  useTrack({ frames, moving, el: () => ref.current });
   return (
     <g ref={ref} {...at(t)} {...rest}>
       {children}

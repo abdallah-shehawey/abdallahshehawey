@@ -46,7 +46,7 @@ const Scene = () => (
       const y = 50 + i * 21;
       const c = buy ? RED : GREEN;
       return (
-        <Move key={date} keys={[[from, { x: 26, o: 0 }], [from + 0.45, { x: 0, o: 1 }], [END, { o: 1 }], [END + 0.3, { o: 0 }]]}>
+        <Move key={date} keys={[[from, { y: -8, o: 0 }], [from + 0.45, { y: 0, o: 1 }], [END, { o: 1 }], [END + 0.3, { o: 0 }]]}>
           <path d={`M12 ${y + 21}H308`} stroke={C.line} />
           <On at={[[from, from + 1]]}>
             <rect x="13" y={y + 0.5} width="294" height="20" fill={c} fillOpacity="0.18" />

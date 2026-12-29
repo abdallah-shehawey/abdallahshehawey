@@ -31,15 +31,17 @@ const Scene = () => (
     </Head>
 
     <rect x="12" y="30" width="166" height="92" rx="5" fill={C.panel} stroke={C.line} />
-    <Move
-      keys={[...FIRST.slice(0, 4), ...SECOND.slice(0, 4)].flatMap((from, n): Key[] => {
-        const y = 34 + (n % 4) * 21;
-        const to = n < 4 ? FIRST[n + 1] : SECOND[n - 3];
-        return [[from, { y }], [Math.max(from + 0.05, to - 0.2), { y }]];
-      })}
-    >
-      <rect x="16" width="158" height="19" rx="3" fill={C.teal} fillOpacity="0.16" />
-    </Move>
+    <On at={[[0, UP], [END, seconds]]}>
+      <Move
+        keys={[...FIRST.slice(0, 4), ...SECOND.slice(0, 4)].flatMap((from, n): Key[] => {
+          const y = 34 + (n % 4) * 21;
+          const to = n < 3 ? FIRST[n + 1] : n === 3 ? SECOND[0] : SECOND[n - 3];
+          return [[from, { y }], [Math.max(from + 0.05, to - 0.2), { y }]];
+        })}
+      >
+        <rect x="16" width="158" height="19" rx="3" fill={C.teal} fillOpacity="0.16" />
+      </Move>
+    </On>
     {lines.map(({ text }, i) => (
       <T key={text} x={22} y={47.5 + i * 21} size={10.5}>{text}</T>
     ))}

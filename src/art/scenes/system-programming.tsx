@@ -30,7 +30,7 @@ const Scene = () => (
       <g key={from}>
         <path d={`M${12 + i * 101} 29H${106 + i * 101}`} stroke={C.board} strokeWidth="3" />
         <g transform={`translate(${12 + i * 101} 29)`}>
-          <Move linear keys={[[0, { sx: 0 }], [from, { sx: 0 }], [to, { sx: 1 }], [seconds - 0.05, { sx: 1 }], [seconds - 0.05, { sx: 0 }]]}>
+          <Move linear keys={[[0, { sx: 0 }], [from, { sx: 0 }], [Math.min(to, seconds - 0.05), { sx: 1 }], [seconds - 0.05, { sx: 1 }], [seconds - 0.05, { sx: 0 }]]}>
             <path d="M0 0H94" stroke={C.teal} strokeWidth="3" />
           </Move>
         </g>

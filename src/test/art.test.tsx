@@ -47,6 +47,7 @@ describe("the stage", () => {
   const show = (isIntersecting: boolean) =>
     act(() => visible.forEach((notify, target) => notify([{ target, isIntersecting }])));
   const animations: { play: () => void; pause: () => void; cancel: () => void; currentTime: number }[] = [];
+  const keyframes: Keyframe[][] = [];
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -63,7 +64,8 @@ describe("the stage", () => {
         disconnect() {}
       },
     );
-    Element.prototype.animate = vi.fn(() => {
+    Element.prototype.animate = vi.fn((frames: Keyframe[]) => {
+      keyframes.push(frames);
       const animation = { play: vi.fn(), pause: vi.fn(), cancel: vi.fn(), currentTime: 0 };
       animations.push(animation);
       return animation as unknown as Animation;
@@ -76,6 +78,7 @@ describe("the stage", () => {
     delete (Element.prototype as { animate?: unknown }).animate;
     visible.clear();
     animations.length = 0;
+    keyframes.length = 0;
   });
 
   const scene = (
@@ -113,6 +116,33 @@ describe("the stage", () => {
     expect(text()).toBe("three");
     act(() => void vi.advanceTimersByTime(1000));
     expect(text()).toBe("one");
+  });
+
+  it("plays a move only while it goes somewhere", () => {
+    render(scene);
+    show(true);
+    act(() => void vi.advanceTimersByTime(1900));
+    const paused = vi.mocked(animations[0].pause).mock.calls.length;
+    act(() => void vi.advanceTimersByTime(200));
+    expect(animations[0].pause).toHaveBeenCalledTimes(paused + 1);
+    act(() => void vi.advanceTimersByTime(1500));
+    expect(animations[0].play).toHaveBeenCalledTimes(1);
+    act(() => void vi.advanceTimersByTime(500));
+    expect(animations[0].play).toHaveBeenCalledTimes(2);
+  });
+
+  /* Browsers refuse the whole animation when a keyframe goes back in time. */
+  it.each(Object.keys(scenes))("%s keeps its keyframes in order", (name) => {
+    const { default: Scene } = scenes[name];
+    render(<Scene />);
+    show(true);
+    expect(keyframes.length).toBeGreaterThan(0);
+    keyframes.forEach((frames) => {
+      const offsets = frames.map(({ offset }) => offset as number);
+      expect(offsets).toEqual([...offsets].sort((a, b) => a - b));
+      expect(Math.min(...offsets)).toBe(0);
+      expect(Math.max(...offsets)).toBe(1);
+    });
   });
 
   it("leaves nothing running when its card goes away", () => {

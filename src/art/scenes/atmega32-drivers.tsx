@@ -22,7 +22,11 @@ const layers = [
 
 const keys = ["789/", "456*", "123-", "?0=+"];
 const presses: [string, Span][] = [["4", [1, 1.4]], ["2", [2.1, 2.5]], ["+", [3, 3.3]]];
-const scan = Array.from({ length: 12 }, (_, i) => 0.2 + i * 0.3);
+/* The column driven low, and since when. A held key holds the scan on its column. */
+const scan: [number, number][] = [
+  [0, 0], [0.25, 1], [0.5, 2], [0.75, 3], [0.95, 0], [1.5, 1], [1.7, 2], [1.9, 3], [2.05, 0], [2.08, 1],
+  [2.6, 2], [2.8, 3], [3.4, 0], [3.6, 1], [3.8, 2],
+];
 
 /* deg × 0.00556 + 1.5, × 1000 */
 const angle: [number, number][] = [[4.4, 0], [5, -90], [5.6, -90], [6.6, 90], [7.2, 90], [7.7, 0]];
@@ -68,7 +72,7 @@ const Scene = () => (
       <Keypad x={226} y={76} size={18} gap={2.5} layout={keys} press={presses} />
       {/* the column low right now */}
       <Move
-        keys={scan.flatMap((from, i) => [[from, { x: (i % 4) * 20.5 }], [from + 0.29, { x: (i % 4) * 20.5 }]] as [number, { x: number }][])}
+        keys={scan.flatMap(([from, column], i) => [[from, { x: column * 20.5 }], [scan[i + 1]?.[0] ?? 4, { x: column * 20.5 }]] as [number, { x: number }][])}
       >
         <rect x="224.5" y="74.5" width="21" height="82.5" rx="3" stroke={C.warn} strokeOpacity="0.8" />
       </Move>
@@ -87,8 +91,8 @@ const Scene = () => (
         </Move>
         <circle r="3.5" fill={C.teal} />
       </g>
-      <Read x={204} y={44} size={12} from={4} to={8} every={0.1} of={(t) => `${lerp(angle, t).toFixed(0)}°`} />
-      <Read x={308} y={44} size={12} anchor="end" c={C.warn} from={4} to={8} every={0.1} of={(t) => `OCR1A ${ocr(t)}`} />
+      <Read x={204} y={44} size={11} from={4} to={8} every={0.1} of={(t) => `${lerp(angle, t).toFixed(0)}°`} />
+      <Read x={308} y={44} size={11} anchor="end" c={C.warn} from={4} to={8} every={0.1} of={(t) => `OCR1A ${ocr(t)}`} />
       {/* the pulse, as wide as OCR1A */}
       <path d="M200 178H308" stroke={C.line} />
       <g transform="translate(204 178)">
@@ -116,7 +120,7 @@ const Scene = () => (
           </Packet>
         </g>
       ))}
-      <Read x={204} y={44} size={12} c={C.warn} from={8.9} to={10.3} every={0.1} of={(t) => `ICR1 ${lerp(echo, t).toFixed(0)}`} />
+      <Read x={204} y={44} size={11} c={C.warn} from={8.9} to={10.3} every={0.1} of={(t) => `ICR1 ${lerp(echo, t).toFixed(0)}`} />
       <On at={[[10.4, 12]]}>
         <T x={308} y={44} size={12} anchor="end">20 cm</T>
         <path d="M228 74H290M228 70v8M290 70v8" stroke={C.ink} />

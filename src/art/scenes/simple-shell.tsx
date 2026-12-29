@@ -80,8 +80,6 @@ const Scene = () => (
     ))}
 
     {/* parent and child */}
-    <rect x="198" y="106" width="110" height="26" rx="5" fill={C.panel} stroke={C.teal} />
-    <Say x={253} y={123} anchor="middle" size={11} at={[[0, "microshell"], [RUN[0] + 0.5, "waiting"], [RUN[1], "microshell"], [CAT[0] + 0.5, "waiting"], [CAT[1], "microshell"], [LOST[0] + 0.3, "waiting"], [LOST[1], "microshell"]]} />
     {[{ at: RUN, name: "ls", c: C.go }, { at: CAT, name: "cat", c: C.go }, { at: LOST, name: "blah ?", c: C.stop }].map(({ at, name, c }) => (
       <g key={name}>
         <Move keys={[[at[0], { y: -38, o: 0 }], [at[0] + 0.1, { o: 1 }], [at[0] + 0.5, { y: 0, o: 1 }], [at[1] - 0.2, { o: 1 }], [at[1], { o: 0 }]]}>
@@ -91,10 +89,12 @@ const Scene = () => (
         </Move>
       </g>
     ))}
+    <rect x="198" y="106" width="110" height="26" rx="5" fill={C.panel} stroke={C.teal} />
+    <Say x={253} y={123} anchor="middle" size={11} at={[[0, "microshell"], [RUN[0] + 0.5, "waiting"], [RUN[1], "microshell"], [CAT[0] + 0.5, "waiting"], [CAT[1], "microshell"], [LOST[0] + 0.3, "waiting"], [LOST[1], "microshell"]]} />
 
     {/* the file */}
-    <path d="M209 165H150V178H128" stroke={C.line} strokeWidth="1.5" />
     <On at={[[5.4, 15.7]]}>
+      <path d="M209 165H150V178H128" stroke={C.line} strokeWidth="1.5" />
       <path d="M96 168h20l8 7v20H96z" fill={C.panel} stroke={C.warn} strokeWidth="1.5" />
       <T x={90} y={186} anchor="end" size={10.5} c={C.warn}>out.txt</T>
     </On>

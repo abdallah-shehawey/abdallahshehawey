@@ -53,7 +53,7 @@ const Scene = () => (
 
     <Chip x={32} y={136} w={86} h={44} pins={4} name="ATmega32" />
     <path d="M123 158H152V66H164M152 100H164M152 134H164M152 158V168H164" stroke={C.line} strokeWidth="1.5" />
-    <Packet path={[[123, 158], [152, 158], [152, 168], [166, 168]]} at={[[WRITE, WRITE + 0.6], [WRITE + 0.5, WRITE + 1.1]]} c={C.go} />
+    <Packet path={[[123, 158], [152, 158], [152, 168], [166, 168]]} at={[[WRITE, WRITE + 0.55], [WRITE + 0.55, WRITE + 1.1]]} c={C.go} />
     <Packet path={[[123, 158], [152, 158], [152, 100], [166, 100]]} at={[[DELETE - 0.5, DELETE]]} c={C.stop} />
 
     {/* the memory */}

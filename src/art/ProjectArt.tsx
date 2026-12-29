@@ -1,20 +1,27 @@
-import { lazy, memo, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
+import { Component, lazy, memo, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 
 /* One file per drawing, each its own chunk. A card asks for its drawing only when
    it is about to scroll into view, so the page opens without any of them. */
 const files = import.meta.glob<{ default: ComponentType }>("./scenes/*.tsx");
 
+/* A drawing is an extra: if one cannot be fetched or fails, its card stands
+   without it and the page carries on. */
 const Nothing = () => null;
+
+class Safely extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError = () => ({ failed: true });
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 const scenes: Record<string, ComponentType> = Object.fromEntries(
   Object.entries(files).map(([path, load]) => [
     path.replace(/^.*\/|\.tsx$/g, ""),
-    // The drawing is an extra: if it cannot be fetched, the card stands without it.
     lazy(() => load().catch(() => ({ default: Nothing }))),
   ]),
 );
-
-export const sceneNames = Object.keys(scenes);
 
 interface ProjectArtProps {
   name: string;
@@ -45,9 +52,11 @@ const ProjectArt = ({ name, className = "", label }: ProjectArtProps) => {
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
     >
       {near && Scene && (
-        <Suspense fallback={null}>
-          <Scene />
-        </Suspense>
+        <Safely>
+          <Suspense fallback={null}>
+            <Scene />
+          </Suspense>
+        </Safely>
       )}
     </div>
   );
